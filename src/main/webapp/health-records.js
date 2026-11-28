@@ -28,6 +28,107 @@ document.addEventListener("DOMContentLoaded", async () =>{
     const recordsTitle = document.getElementById("health-records-title");
     const filters = document.querySelectorAll(".health-filter");
     const sortSelect = document.getElementById("health-sort");
+    const healthFormType = document.getElementById("health-form-type");
+    const healthFormTitle = document.getElementById("health-form-title");
+    const vaccineDoseGroup = document.getElementById("health-vaccine-dose-group");
+    const vaccineDoseSelect = document.getElementById("health-form-vaccine-dose");
+
+    const vaccineTypeGroup = document.getElementById(
+        "health-vaccine-type-group"
+    );
+
+    const vaccineTypeSelect = document.getElementById(
+        "health-form-vaccine-type"
+    );
+
+    const vaccineProductGroup = document.getElementById(
+        "health-vaccine-product-group"
+    );
+
+    const vaccineProductInput = document.getElementById(
+        "health-form-vaccine-product"
+    );
+
+    const vaccineOptions = {
+        cat: [
+            { value: "cat-core", label: "Kedi Karma Aşısı (FVRCP)" },
+            { value: "cat-rabies", label: "Kuduz Aşısı" },
+            { value: "cat-felv", label: "Kedi Lösemi Aşısı (FeLV)" },
+            { value: "cat-other", label: "Diğer Kedi Aşısı" }
+        ],
+        dog: [
+            { value: "dog-core", label: "Köpek Karma Aşısı (DHPP/DAPP)" },
+            { value: "dog-rabies", label: "Kuduz Aşısı" },
+            { value: "dog-lepto", label: "Leptospiroz Aşısı" },
+            { value: "dog-bordetella", label: "Bordetella Aşısı" },
+            { value: "dog-other", label: "Diğer Köpek Aşısı" }
+        ]
+    };
+    function normalizePetType(type) {
+        const normalized = String(type || "")
+            .trim()
+            .toLocaleLowerCase("tr-TR");
+
+        if (normalized === "kedi" || normalized === "cat") {
+            return "cat";
+        }
+
+        if (normalized === "köpek" || normalized === "dog") {
+            return "dog";
+        }
+
+        return null;
+    }
+
+    function updateVaccineOptions(petType) {
+        const normalizedType = normalizePetType(petType);
+        const options = vaccineOptions[normalizedType] || [];
+
+        vaccineTypeSelect.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = options.length > 0
+            ? "Aşı türü seçiniz"
+            : "Bu hayvan türü için aşı listesi bulunmuyor";
+
+        vaccineTypeSelect.appendChild(placeholder);
+
+        options.forEach((vaccine) => {
+            const option = document.createElement("option");
+            option.value = vaccine.value;
+            option.textContent = vaccine.label;
+            vaccineTypeSelect.appendChild(option);
+        });
+
+        vaccineTypeSelect.disabled = options.length === 0;
+    }
+    vaccineTypeSelect.addEventListener("change", () => {
+        const selectedOption =
+            vaccineTypeSelect.options[vaccineTypeSelect.selectedIndex];
+
+        if (selectedOption && vaccineTypeSelect.value) {
+            healthFormTitle.value = selectedOption.textContent;
+        }
+    });
+
+    function updateVaccineTypeVisibility() {
+        const isVaccination = healthFormType.value === "vaccination";
+
+        vaccineTypeGroup.hidden = !isVaccination;
+        vaccineProductGroup.hidden = !isVaccination;
+        vaccineTypeSelect.required = isVaccination;
+        vaccineDoseGroup.hidden = !isVaccination;
+
+        if (!isVaccination) {
+            vaccineTypeSelect.value = "";
+            vaccineProductInput.value = "";
+            vaccineDoseSelect.value = "";
+        }
+    }
+
+    healthFormType.addEventListener("change", updateVaccineTypeVisibility);
+    updateVaccineTypeVisibility();
 
     const addButton = document.getElementById("health-add-btn");
     const bottomAddButton = document.getElementById("health-bottom-add");
@@ -38,6 +139,15 @@ document.addEventListener("DOMContentLoaded", async () =>{
     const formPet = document.getElementById("health-form-pet");
 
     let availablePets = [];
+    formPet.addEventListener("change", () => {
+        const petId = Number(formPet.value);
+
+        const pet = availablePets.find(
+            (item) => item.id === petId
+        );
+
+        updateVaccineOptions(pet?.type);
+    });
 
     let selectedPet = null;
     let selectedFilter = "all";
@@ -465,6 +575,8 @@ document.addEventListener("DOMContentLoaded", async () =>{
         });
 
         formPet.value = String(selectedPet.id);
+        updateVaccineOptions(selectedPet.type);
+        updateVaccineTypeVisibility();
 
         // İşlem tarihini bugüne ayarla.
         const today = new Date();
@@ -515,6 +627,18 @@ document.addEventListener("DOMContentLoaded", async () =>{
         const record = {
             petId: pet.id,
             type: document.getElementById("health-form-type").value,
+            vaccineType: healthFormType.value === "vaccination"
+                ? vaccineTypeSelect.value
+                : null,
+
+            vaccineProduct: healthFormType.value === "vaccination"
+                ? vaccineProductInput.value.trim() || null
+                : null,
+
+            vaccineDose: healthFormType.value === "vaccination"
+                ? vaccineDoseSelect.value || null
+                : null,
+
             date: document.getElementById("health-form-date").value,
             title: document.getElementById("health-form-title").value.trim(),
             clinic: document.getElementById("health-form-clinic").value.trim(),
