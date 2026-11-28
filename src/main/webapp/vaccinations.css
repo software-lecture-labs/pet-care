@@ -950,3 +950,105 @@
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Kişisel aşı takvimi modalı */
+.vaccination-schedule-dialog {
+    width: min(90vw, 650px);
+    max-height: 85vh;
+    padding: 28px;
+    border: 1px solid #e8dcfa;
+    border-radius: 22px;
+    background: #fff;
+    color: #302444;
+    box-shadow: 0 24px 70px rgba(73, 45, 116, 0.22);
+    overflow-y: auto;
+}
+
+.vaccination-schedule-dialog::backdrop {
+    background: rgba(35, 24, 54, 0.48);
+    backdrop-filter: blur(4px);
+}
+
+.vaccination-schedule-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.vaccination-schedule-dialog-header h2 {
+    margin: 0 0 6px;
+    font-size: 23px;
+    color: #6f42b5;
+}
+
+.vaccination-schedule-dialog-header p {
+    margin: 0;
+    color: #8a7b9e;
+    font-size: 14px;
+}
+
+.vaccination-schedule-dialog-close {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f3edfc;
+    color: #7046ae;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.vaccination-schedule-dialog-close:hover {
+    background: #e8d9fa;
+}
+
+.vaccination-schedule-dialog-content {
+    display: grid;
+    gap: 16px;
+}
+
+.vaccination-schedule-dialog-content .vaccination-schedule-card {
+    padding: 20px;
+    border: 1px solid #e8dcfa;
+    border-radius: 16px;
+    background: #faf7ff;
+}
+
+.vaccination-schedule-dialog-content .vaccination-schedule-card h4 {
+    margin: 0 0 16px;
+    color: #6840a3;
+    font-size: 17px;
+}
+
+.vaccination-schedule-dialog-content .vaccination-schedule-card p {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.vaccination-schedule-dialog-content .vaccination-schedule-review {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff1db;
+    color: #8a571b;
+    font-weight: 600;
+}
+
+.vaccination-schedule-disclaimer {
+    margin: 22px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #eee5f7;
+    color: #877b98;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+    .vaccination-schedule-dialog {
+        width: 94vw;
+        padding: 20px;
+    }
+}
