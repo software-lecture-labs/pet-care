@@ -66,6 +66,7 @@ public class HealthRecordService {
 
         normalizeRecord(record);
         validateRecord(record);
+        validateVaccineType(record, pet);
 
         record.setPet(pet);
 
@@ -107,8 +108,12 @@ public class HealthRecordService {
 
         normalizeRecord(updatedRecord);
         validateRecord(updatedRecord);
+        validateVaccineType(updatedRecord, record.getPet());
 
         record.setType(updatedRecord.getType());
+        record.setVaccineType(updatedRecord.getVaccineType());
+        record.setVaccineProduct(updatedRecord.getVaccineProduct());
+        record.setVaccineDose(updatedRecord.getVaccineDose());
         record.setTitle(updatedRecord.getTitle());
         record.setDescription(updatedRecord.getDescription());
         record.setClinic(updatedRecord.getClinic());
@@ -144,9 +149,86 @@ public class HealthRecordService {
         }
 
         record.setType(trimOrNull(record.getType()));
+        record.setVaccineType(trimOrNull(record.getVaccineType()));
+        record.setVaccineProduct(trimOrNull(record.getVaccineProduct()));
+        record.setVaccineDose(trimOrNull(record.getVaccineDose()));
         record.setTitle(trimOrNull(record.getTitle()));
         record.setClinic(trimOrNull(record.getClinic()));
         record.setDescription(trimOrNull(record.getDescription()));
+    }
+
+    private void validateVaccineType(HealthRecord record, Pet pet) {
+
+        String vaccineDose = record.getVaccineDose();
+
+        if (vaccineDose != null) {
+            if (!"vaccination".equals(record.getType())) {
+                throw new IllegalArgumentException(
+                        "Aşı dozu yalnızca aşı kayıtlarında belirtilebilir."
+                );
+            }
+
+            if (!Set.of("initial", "series", "booster")
+                    .contains(vaccineDose)) {
+                throw new IllegalArgumentException(
+                        "Geçersiz aşı dozu. İzin verilen değerler: "
+                                + "initial, series, booster."
+                );
+            }
+        }
+
+        String vaccineProduct = record.getVaccineProduct();
+
+        if (vaccineProduct != null) {
+            if (!"vaccination".equals(record.getType())) {
+                throw new IllegalArgumentException(
+                        "Aşı ürünü yalnızca aşı kayıtlarında belirtilebilir."
+                );
+            }
+
+            if (vaccineProduct.length() > 150) {
+                throw new IllegalArgumentException(
+                        "Aşı ürünü en fazla 150 karakter olabilir."
+                );
+            }
+        }
+        String vaccineType = record.getVaccineType();
+
+        if (!"vaccination".equals(record.getType())) {
+            if (vaccineType != null) {
+                throw new IllegalArgumentException(
+                        "Aşı türü yalnızca aşı kayıtlarında belirtilebilir."
+                );
+            }
+            return;
+        }
+
+        // Eski sağlık kayıtlarıyla uyumluluk için şimdilik boş olabilir.
+        if (vaccineType == null) {
+            return;
+        }
+
+        String petType = pet.getType().trim().toLowerCase(
+                java.util.Locale.forLanguageTag("tr-TR")
+        );
+
+        boolean isCat = petType.equals("kedi") || petType.equals("cat");
+        boolean isDog = petType.equals("köpek") || petType.equals("dog");
+
+        boolean validCatVaccine = isCat && java.util.Set.of(
+                "cat-core", "cat-rabies", "cat-felv", "cat-other"
+        ).contains(vaccineType);
+
+        boolean validDogVaccine = isDog && java.util.Set.of(
+                "dog-core", "dog-rabies", "dog-lepto",
+                "dog-bordetella", "dog-other"
+        ).contains(vaccineType);
+
+        if (!validCatVaccine && !validDogVaccine) {
+            throw new IllegalArgumentException(
+                    "Seçilen aşı türü bu hayvan için geçerli değil."
+            );
+        }
     }
 
     // Sağlık kaydı bilgilerini doğrula.
