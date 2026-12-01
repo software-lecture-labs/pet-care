@@ -16,6 +16,7 @@ Proje, kullanıcı dostu bir arayüz ve güvenli bir altyapı hedeflenerek geli�
 - Validasyon hatalarında ilgili alan adlarının gösterilmesi
 - Veteriner kliniklerinin listelenmesi, aranması ve ilçe bazında filtrelenmesi
 - Klinik detayları, Google Maps konum araması ve yol tarifi bağlantıları
+- Pet Sitter
 
 ### Planlanan Özellikler
 
@@ -23,7 +24,7 @@ Proje, kullanıcı dostu bir arayüz ve güvenli bir altyapı hedeflenerek geli�
 - Aşı ve sağlık kayıtları
 - Veteriner randevuları
 - Hatırlatıcılar
-- Pet sitter ve rezervasyon işlemleri
+- rezervasyon işlemleri
 
 ## Kullanılan Teknolojiler
 
@@ -88,7 +89,7 @@ aşağıdaki SQL dosyalarını belirtilen sırayla çalıştırın:
 | 5 | `appointments_seed.sql` | Geliştirme ve test için örnek veterinerleri ve müsait saatleri ekler. |
 | 6 | `clinics_real_seed.sql` | Veteriner Ara sayfası için klinik kayıtlarını ekler. |
 | 7 (isteğe bağlı) | `clinics_seed.sql` | Geliştirme ve test için demo klinik kaydını ekler. |
-
+| 8 | `pet_sitters_schema.sql` | Bakıcı profilleri ve bakım talepleri tablolarını oluşturur. |
 SQL dosyaları aşağıdaki dizinde bulunmaktadır:
 
 ```text
@@ -104,6 +105,27 @@ src/main/resources/db/
 Mevcut veritabanında gerekli tablolar zaten varsa veritabanını silmeden eksik klinik şeması ve gerekli seed dosyaları çalıştırılabilir.
 
 **Not:** Klinik arama ve harita özellikleri, randevu oluşturma işleminden bağımsızdır. Listelenen tüm kliniklerde uygulama üzerinden randevu alınabildiği anlamına gelmez. Harita araması da adresin kesin olarak doğrulandığını garanti etmez.
+
+#### Pet Sitter Modülü
+
+Pet Sitter modülü, mevcut kullanıcıların ayrı bir hesap oluşturmadan
+evcil hayvan bakım hizmeti sunabilmesini sağlar.
+
+- Bakıcı profili oluşturma, düzenleme ve pasife alma.
+- Hizmet türü ve ücret belirleme.
+- Bakıcı arama, filtreleme ve profil detaylarını görüntüleme.
+- Mesaj içerikli bakım talebi oluşturma.
+- Bakım taleplerini kabul etme, reddetme ve iptal etme.
+- Mevcut oturum yönetimi ve yetkilendirme altyapısının kullanılması.
+
+Veritabanı kurulumu için `pet_sitters_schema.sql` dosyası
+çalıştırılmalıdır. Bu dosya mevcut `users` ve `pets` tablolarına
+bağımlıdır.
+
+Oluşturulan tablolar:
+- `pet_sitters`
+- `pet_sitter_requests`
+
 
 #### Türkçe Arama ve PostgreSQL Gereksinimi
 

@@ -1,0 +1,87 @@
+/* Pet Sitter modülü: ortak style.css ve navigasyon değiştirilmez. */
+.sitter-page { --sitter-accent: #7953ca; --sitter-dark: #3b285c; --sitter-line: #e9e1f5; --sitter-soft: #f3edff; }
+.sitter-page [hidden], .sitter-dialog [hidden] { display: none !important; }
+.sitter-hero { display: flex; align-items: center; justify-content: space-between; gap: 22px; background: linear-gradient(110deg,#fff 12%,#f1e7ff 100%); border: 1px solid var(--sitter-line); border-radius: 22px; overflow: hidden; padding: 25px 0 25px 28px; margin-bottom: 18px; box-shadow: var(--shadow); }
+.sitter-hero > div { flex: 1; min-width: 0; }
+.sitter-hero img { width: 40%; max-width: 350px; height: auto; object-fit: cover; align-self: stretch; border-radius: 20px 0 0 20px; }
+.sitter-eyebrow { color: #7953ca; font-weight: 800; font-size: 11px; letter-spacing: 1.5px; }
+.sitter-hero h1 { color: #30204d; font-size: clamp(30px,4vw,43px); letter-spacing: -1.2px; margin: 8px 0; line-height: 1.1; }
+.sitter-hero p { margin: 0 0 17px; line-height: 1.55; color: #655777; max-width: 520px; }
+.sitter-button { border: 1px solid transparent; border-radius: 11px; padding: 10px 15px; background: #7953ca; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1.35; transition: background .15s; }
+.sitter-button:hover:not(:disabled) { background: #6040a8; }
+.sitter-button:disabled { cursor: not-allowed; opacity: .55; }
+.sitter-secondary { background: #f2edff; border-color: #e7dcfa; color: #6846ac; }
+.sitter-secondary:hover:not(:disabled) { background: #e8def9; }
+.sitter-danger { color: #a3374d; background: #fff1f3; border-color: #f1c9d1; }
+.sitter-danger:hover:not(:disabled) { background: #f9dce2; }
+.sitter-tabs { display: flex; gap: 7px; border-bottom: 1px solid var(--sitter-line); margin-bottom: 18px; overflow-x: auto; }
+.sitter-tabs button { background: transparent; border: 0; padding: 13px 15px; color: #716582; white-space: nowrap; font-weight: 650; border-bottom: 3px solid transparent; }
+.sitter-tabs button[aria-pressed="true"] { color: var(--sitter-accent); border-color: var(--sitter-accent); }
+.sitter-panel { background: #fff; border: 1px solid var(--sitter-line); border-radius: 18px; padding: 19px; min-width: 0; box-shadow: 0 4px 18px rgba(72,48,117,.035); }
+.sitter-filters { margin-bottom: 18px; }
+.sitter-filter-fields { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 10px; }
+.sitter-filters label, .sitter-dialog label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 650; color: #534669; min-width: 0; }
+.sitter-filters input:not([type=checkbox]), .sitter-filters select, .sitter-dialog input:not([type=checkbox]), .sitter-dialog select, .sitter-dialog textarea { border: 1px solid #e5def0; background: #faf9fd; border-radius: 9px; color: #302b42; font: inherit; font-weight: 400; padding: 10px 11px; width: 100%; min-width: 0; }
+.sitter-filters :is(input,select,button):focus-visible, .sitter-dialog :is(input,select,textarea,button):focus-visible { outline: 2px solid #8e68d9; outline-offset: 2px; }
+.sitter-filter-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 13px; }
+.sitter-chips, .sitter-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+.sitter-chips button { border: 1px solid transparent; background: #f2ecfc; color: #635080; border-radius: 12px; padding: 8px 11px; font-size: 12px; }
+.sitter-chips button[aria-pressed="true"] { background: #7953ca; color: #fff; }
+.sitter-content-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(210px,1fr); gap: 16px; align-items: start; }
+.sitter-side { display: grid; gap: 15px; min-width: 0; }
+.sitter-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sitter-page h2, .sitter-dialog h2 { font-size: 20px; margin: 3px 0; color: #3b285c; letter-spacing: -.4px; }
+.sitter-dialog h3 { color: #3b285c; margin: 18px 0 12px; }
+.sitter-tag { display: inline-flex; align-items: center; padding: 5px 9px; border-radius: 8px; background: #f1eafd; color: #6749a5; font-size: 12px; font-weight: 650; overflow-wrap: anywhere; }
+.sitter-notice { border: 1px dashed #e7def1; color: #716582; background: #faf8fe; padding: 12px; border-radius: 10px; font-size: 13px; line-height: 1.55; margin: 10px 0; }
+.sitter-list { display: grid; gap: 10px; }
+.sitter-card { display: flex; gap: 14px; padding: 13px; border: 1px solid #eee8f6; border-radius: 14px; min-width: 0; align-items: flex-start; }
+.sitter-avatar { display: grid; place-items: center; width: 68px; height: 76px; border-radius: 13px; flex: 0 0 68px; background: linear-gradient(150deg,#e5d5fa,#f7efff); color: #6846ac; font-size: 25px; font-weight: 750; }
+.sitter-card-body { flex: 1; min-width: 0; }
+.sitter-card h3 { margin: 0 0 4px; color: #3b285c; font-size: 17px; overflow-wrap: anywhere; }
+.sitter-card p { margin: 5px 0 9px; color: #716582; font-size: 13px; overflow-wrap: anywhere; }
+.sitter-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0; }
+.sitter-card-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.sitter-price { color: #372554; font-size: 16px; font-weight: 750; }
+.sitter-wide { width: 100%; margin-top: 12px; }
+.sitter-service-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-top: 14px; }
+.sitter-service-grid button { display: flex; flex-direction: column; gap: 4px; align-items: center; border: 1px solid #eee7fa; border-radius: 12px; background: #f9f5ff; padding: 13px 7px; color: #634a8f; font-size: 12px; }
+.sitter-service-grid button:hover { border-color: #b79ee4; }
+.sitter-service-grid span { color: #8e62db; font-size: 25px; line-height: 1.25; }
+.sitter-service-grid small, .sitter-how small { font-size: 11px; color: #81758e; line-height: 1.6; }
+.sitter-how p { color: #665a78; font-size: 13px; line-height: 1.6; }
+.sitter-how b { color: #7953ca; }
+.sitter-how hr { border: 0; border-top: 1px solid #eee7fa; }
+.sitter-banner { background: linear-gradient(115deg,#e9dcff,#f6edff); border: 1px solid #e8def4; border-radius: 17px; display: flex; align-items: center; gap: 15px; padding: 18px 20px; margin-top: 18px; color: #4d3479; }
+.sitter-banner > span { font-size: 32px; }
+.sitter-banner p { margin: 5px 0 0; color: #716185; font-size: 13px; }
+.sitter-dialog { border: 1px solid #e8def2; border-radius: 19px; padding: 22px; width: min(620px,calc(100% - 26px)); max-height: calc(100dvh - 28px); overflow: auto; color: #302b42; box-shadow: 0 20px 70px #30204d33; }
+.sitter-dialog::backdrop { background: #29213f77; }
+.sitter-dialog form { display: grid; gap: 13px; }
+.sitter-dialog form .sitter-section-head { margin-bottom: 0; }
+.sitter-close { border: 0; background: #f3edfa; color: #6749a5; border-radius: 50%; width: 32px; height: 32px; font-size: 21px; flex: 0 0 32px; }
+.sitter-muted { margin: 0; color: #756986; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.sitter-form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.sitter-dialog fieldset { border: 1px solid #e8def2; border-radius: 11px; min-width: 0; padding: 12px; margin: 0; }
+.sitter-dialog legend { color: #58446f; font-weight: 700; font-size: 13px; padding: 0 5px; }
+.sitter-dialog fieldset p { margin-bottom: 10px; }
+.sitter-checks { display: flex; flex-wrap: wrap; gap: 10px; }
+.sitter-dialog .sitter-checks label, .sitter-dialog .sitter-check { flex-direction: row; align-items: center; }
+.sitter-dialog input[type=checkbox] { accent-color: #7953ca; }
+.sitter-dialog .sitter-actions { justify-content: flex-end; }
+.sitter-dialog textarea { resize: vertical; }
+.sitter-form-error { background: #fff0f1; border: 1px solid #f1c9d1; border-radius: 9px; padding: 10px; margin: 0; color: #9b3247; font-size: 13px; overflow-wrap: anywhere; }
+.sitter-profile-summary { display: grid; gap: 9px; }
+.sitter-profile-summary p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; line-height: 1.6; }
+.sitter-offers { display: grid; gap: 6px; margin: 8px 0; }
+.sitter-offer { display: flex; justify-content: space-between; gap: 12px; background: #f7f3fc; border-radius: 9px; padding: 10px; font-size: 13px; }
+.sitter-request { border: 1px solid #e9e1f3; border-radius: 13px; padding: 15px; min-width: 0; }
+.sitter-request h3 { margin: 0; color: #3b285c; font-size: 16px; overflow-wrap: anywhere; }
+.sitter-request p { color: #655777; font-size: 13px; margin: 7px 0; overflow-wrap: anywhere; }
+.sitter-message { background: #f8f5fd; padding: 10px; border-radius: 9px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sitter-state-accepted { background: #e6f5e9; color: #26653a; }
+.sitter-state-rejected, .sitter-state-cancelled { background: #f6eef0; color: #80525e; }
+.sitter-state-pending { background: #fff2d8; color: #825a1a; }
+@media(max-width:1150px) { .sitter-filter-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .sitter-content-grid { grid-template-columns: 1fr; } .sitter-side { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:700px) { .sitter-hero { padding: 19px; } .sitter-hero img { display: none; } .sitter-side { grid-template-columns: 1fr; } .sitter-panel { padding: 13px; } .sitter-tabs button { font-size: 12px; padding: 10px 8px; } .sitter-card { gap: 10px; } .sitter-avatar { width: 48px; height: 55px; flex-basis: 48px; font-size: 18px; } }
+@media(max-width:390px) { .sitter-form-grid, .sitter-filter-fields { grid-template-columns: 1fr; } .sitter-dialog { padding: 15px; } }
