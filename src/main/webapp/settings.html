@@ -1,64 +1,628 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PetCare | Ayarlar</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app-container">
-      <aside class="sidebar"></aside>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-      <main class="main-content">
+  <title>PetCare | Ayarlar</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="settings.css">
+  <link rel="stylesheet" href="toast.css">
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <aside class="sidebar"></aside>
+
+  <main class="main-content settings-page">
+
+    <header class="topbar"></header>
+
+    <!-- KARŞILAMA ALANI -->
+
+    <section class="settings-hero">
+
+      <div class="settings-hero-content">
+                <span class="settings-hero-label">
+                    PETCARE / AYARLAR
+                </span>
+
         <h1>⚙️ Ayarlar</h1>
 
-        <section class="settings-section">
-          <h2>👤 Hesap Yönetimi</h2>
-          <p>PetCare hesabınızla ilgili işlemleri buradan gerçekleştirebilirsiniz.</p>
+        <p>
+          Hesabını, bildirimlerini ve PetCare deneyimini
+          dilediğin gibi yönet.
+        </p>
+      </div>
 
-          <div class="settings-danger-zone">
-            <h3>🗑️ Hesabımı Sil</h3>
+      <div class="settings-hero-art" aria-hidden="true">
+        <span class="settings-hero-dog">🐶</span>
+        <span class="settings-hero-cat">🐱</span>
+        <span class="settings-hero-sparkle">✦</span>
+      </div>
 
-            <p>
-              Hesabınızı sildiğinizde hayvanlarınız ve onlara ait fotoğraflar kalıcı olarak silinir.
-              Bu işlem geri alınamaz.
-            </p>
+    </section>
 
-            <button type="button" id="delete-account-btn" class="settings-delete-btn">
-              Hesabımı Sil
-            </button>
+    <p id="settings-message"
+       class="settings-message"
+       role="status"
+       hidden></p>
+
+    <div class="settings-grid">
+
+      <!-- PROFİL BİLGİLERİ -->
+
+      <section class="settings-card">
+
+        <div class="settings-card-header">
+          <div>
+            <h2>👤 Profil Bilgilerim</h2>
+            <p>Kişisel bilgilerini yönet.</p>
           </div>
-        </section>
 
-        <dialog id="delete-account-dialog">
-          <form id="delete-account-form">
-            <h2>Hesabınızı Silmek İstiyor musunuz?</h2>
+          <button type="button"
+                  id="edit-profile-btn"
+                  class="settings-secondary-btn"
+                  disabled>
+            ✏️ Düzenle
+          </button>
+        </div>
 
-            <p>Bu işlem geri alınamaz. Devam etmek için mevcut şifrenizi girin.</p>
+        <div class="settings-profile">
 
-            <label for="delete-account-password"> Mevcut Şifreniz </label>
+          <div class="settings-profile-avatar">
 
-            <input
-              type="password"
-              id="delete-account-password"
-              autocomplete="current-password"
-              required
-            />
+            <span id="profile-photo-placeholder">👤</span>
 
-            <div class="settings-dialog-actions">
-              <button type="button" id="delete-account-cancel">Vazgeç</button>
+            <img id="settings-profile-photo"
+                 alt="Profil fotoğrafı"
+                 hidden>
 
-              <button type="submit" id="delete-account-confirm">Hesabımı Kalıcı Olarak Sil</button>
+          </div>
+
+          <div class="settings-profile-info">
+
+            <h3 id="settings-profile-name">
+              Yükleniyor...
+            </h3>
+
+            <p id="settings-profile-email">—</p>
+
+            <div class="settings-photo-actions">
+
+              <button type="button"
+                      id="change-profile-photo-btn"
+                      class="settings-text-btn"
+                      disabled>
+                📷 Fotoğrafı Değiştir
+              </button>
+
+              <button type="button"
+                      id="remove-profile-photo-btn"
+                      class="settings-text-btn settings-danger-text"
+                      hidden>
+                Kaldır
+              </button>
+
+              <input type="file"
+                     id="profile-photo-input"
+                     accept="image/jpeg,image/png"
+                     hidden>
+
             </div>
-          </form>
-        </dialog>
 
-        <a href="index.html">← Ana Sayfaya Dön</a>
-      </main>
+          </div>
+
+        </div>
+
+        <div class="settings-profile-details">
+
+          <div class="settings-detail">
+            <span>📞 Telefon</span>
+            <strong id="settings-profile-phone">—</strong>
+          </div>
+
+          <div class="settings-detail">
+            <span>📍 Konum</span>
+            <strong id="settings-profile-location">—</strong>
+          </div>
+
+          <div class="settings-detail">
+            <span>📅 Üyelik Tarihi</span>
+            <strong id="settings-profile-created">—</strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- EVCİL HAYVANLAR -->
+
+      <section class="settings-card">
+
+        <div class="settings-card-header">
+          <div>
+            <h2>🐾 Evcil Hayvanlarım</h2>
+            <p>Minik dostlarının profillerini yönet.</p>
+          </div>
+        </div>
+
+        <div id="settings-pets-list"
+             class="settings-pets-list"
+             aria-live="polite">
+
+          <p class="settings-muted">
+            Evcil hayvanların yükleniyor...
+          </p>
+
+        </div>
+
+        <a href="pets.html"
+           class="settings-add-pet">
+
+          <span>＋</span>
+          Hayvan Ekle / Yönet
+
+        </a>
+
+      </section>
+
+      <!-- BİLDİRİM TERCİHLERİ -->
+
+      <section class="settings-card">
+
+        <div class="settings-card-header">
+          <div>
+            <h2>🔔 Bildirim Tercihlerim</h2>
+            <p>Almak istediğin uygulama içi hatırlatmaları seç.</p>
+          </div>
+        </div>
+
+        <form id="settings-preferences-form">
+
+          <label class="settings-preference-row">
+
+            <span class="settings-item-icon purple">💉</span>
+
+            <span class="settings-item-info">
+                            <strong>Aşı Hatırlatıcıları</strong>
+                            <small>Aşı ve veteriner değerlendirme uyarıları</small>
+                        </span>
+
+            <span class="settings-switch">
+                            <input type="checkbox"
+                                   id="vaccination-enabled"
+                                   disabled>
+                            <span class="settings-slider"></span>
+                        </span>
+
+          </label>
+
+          <label class="settings-preference-row">
+
+            <span class="settings-item-icon pink">🛁</span>
+
+            <span class="settings-item-info">
+                            <strong>Bakım Hatırlatıcıları</strong>
+                            <small>Bakım ve kişisel temizlik hatırlatmaları</small>
+                        </span>
+
+            <span class="settings-switch">
+                            <input type="checkbox"
+                                   id="care-enabled"
+                                   disabled>
+                            <span class="settings-slider"></span>
+                        </span>
+
+          </label>
+
+          <label class="settings-preference-row">
+
+            <span class="settings-item-icon blue">📅</span>
+
+            <span class="settings-item-info">
+                            <strong>Randevu Hatırlatıcıları</strong>
+                            <small>Veteriner randevularına ait bildirimler</small>
+                        </span>
+
+            <span class="settings-switch">
+                            <input type="checkbox"
+                                   id="appointment-enabled"
+                                   disabled>
+                            <span class="settings-slider"></span>
+                        </span>
+
+          </label>
+
+          <label class="settings-preference-row">
+
+            <span class="settings-item-icon green">💊</span>
+
+            <span class="settings-item-info">
+                            <strong>İlaç Hatırlatıcıları</strong>
+                            <small>İlaç ve takviye kullanım hatırlatmaları</small>
+                        </span>
+
+            <span class="settings-switch">
+                            <input type="checkbox"
+                                   id="medication-enabled"
+                                   disabled>
+                            <span class="settings-slider"></span>
+                        </span>
+
+          </label>
+
+          <button type="submit"
+                  id="save-preferences-btn"
+                  class="settings-primary-btn settings-full-btn"
+                  disabled>
+            Tercihlerimi Kaydet
+          </button>
+
+        </form>
+
+        <p class="settings-note">
+          💜 Hatırlatıcıları kapatman mevcut kayıtlarını silmez.
+        </p>
+
+      </section>
+
+      <!-- HESAP VE GÜVENLİK -->
+
+      <section class="settings-card">
+
+        <div class="settings-card-header">
+          <div>
+            <h2>🔐 Hesap ve Güvenlik</h2>
+            <p>Hesabının güvenliğini kontrol altında tut.</p>
+          </div>
+        </div>
+
+        <button type="button"
+                id="change-password-btn"
+                class="settings-action-row"
+                disabled>
+
+          <span class="settings-item-icon purple">🔑</span>
+
+          <span class="settings-item-info">
+                        <strong>Şifremi Değiştir</strong>
+                        <small>Hesabın için yeni bir şifre belirle.</small>
+                    </span>
+
+          <span class="settings-arrow">›</span>
+
+        </button>
+
+        <button type="button"
+                id="change-email-btn"
+                class="settings-action-row"
+                disabled>
+
+          <span class="settings-item-icon blue">✉️</span>
+
+          <span class="settings-item-info">
+                        <strong>E-posta Adresimi Değiştir</strong>
+                        <small>Giriş yaptığın e-posta adresini güncelle.</small>
+                    </span>
+
+          <span class="settings-arrow">›</span>
+
+        </button>
+
+        <button type="button"
+                id="settings-logout-btn"
+                class="settings-action-row"
+                disabled>
+
+          <span class="settings-item-icon pink">🚪</span>
+
+          <span class="settings-item-info">
+                        <strong>Çıkış Yap</strong>
+                        <small>Mevcut oturumunu güvenle sonlandır.</small>
+                    </span>
+
+          <span class="settings-arrow">›</span>
+
+        </button>
+
+        <div class="settings-danger-zone">
+
+          <h3>🗑️ Hesabımı Sil</h3>
+
+          <p>
+            Hesabını sildiğinde evcil hayvanların ve
+            hesabına bağlı veriler kalıcı olarak silinir.
+            Bu işlem geri alınamaz.
+          </p>
+
+          <button type="button"
+                  id="delete-account-btn"
+                  class="settings-delete-btn">
+            Hesabımı Sil
+          </button>
+
+        </div>
+
+      </section>
+
     </div>
 
-    <script src="sidebar.js"></script>
-    <script src="settings.js"></script>
-  </body>
+    <!-- ALT BANNER -->
+
+    <section class="settings-bottom-banner">
+
+      <div>
+        <h2>Minik dostların, büyük mutluluklar! 💜</h2>
+
+        <p>
+          PetCare ile onların sağlığı ve mutluluğu
+          her zaman önceliğimiz.
+        </p>
+      </div>
+
+      <span aria-hidden="true">🐾</span>
+
+    </section>
+
+    <!-- PROFİL DÜZENLEME PENCERESİ -->
+
+    <dialog id="edit-profile-dialog"
+            class="settings-dialog"
+            aria-labelledby="edit-profile-title">
+
+      <form id="edit-profile-form">
+
+        <h2 id="edit-profile-title">
+          👤 Profili Düzenle
+        </h2>
+
+        <label for="edit-first-name">Ad</label>
+
+        <input type="text"
+               id="edit-first-name"
+               autocomplete="given-name"
+               maxlength="50"
+               required>
+
+        <label for="edit-last-name">Soyad</label>
+
+        <input type="text"
+               id="edit-last-name"
+               autocomplete="family-name"
+               maxlength="50"
+               required>
+
+        <label for="edit-phone">Telefon</label>
+
+        <input type="tel"
+               id="edit-phone"
+               autocomplete="tel"
+               maxlength="30">
+
+        <label for="edit-location">Konum</label>
+
+        <input type="text"
+               id="edit-location"
+               maxlength="150"
+               placeholder="Şehir / İlçe">
+
+        <div class="settings-dialog-actions">
+
+          <button type="button"
+                  id="edit-profile-cancel"
+                  class="settings-secondary-btn">
+            Vazgeç
+          </button>
+
+          <button type="submit"
+                  class="settings-primary-btn">
+            Kaydet
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+    <!-- ŞİFRE DEĞİŞTİRME PENCERESİ -->
+
+    <dialog id="change-password-dialog"
+            class="settings-dialog"
+            aria-labelledby="change-password-title">
+
+      <form id="change-password-form">
+
+        <h2 id="change-password-title">
+          🔑 Şifremi Değiştir
+        </h2>
+
+        <label for="current-password">Mevcut Şifre</label>
+
+        <input type="password"
+               id="current-password"
+               autocomplete="current-password"
+               maxlength="128"
+               required>
+
+        <label for="new-password">Yeni Şifre</label>
+
+        <input type="password"
+               id="new-password"
+               autocomplete="new-password"
+               minlength="8"
+               maxlength="128"
+               required>
+
+        <label for="confirm-new-password">
+          Yeni Şifre Tekrar
+        </label>
+
+        <input type="password"
+               id="confirm-new-password"
+               autocomplete="new-password"
+               minlength="8"
+               maxlength="128"
+               required>
+
+        <p class="settings-note">
+          Yeni şifren en az 8 karakter olmalıdır.
+          İşlem sonrasında yeniden giriş yapman gerekir.
+        </p>
+
+        <div class="settings-dialog-actions">
+
+          <button type="button"
+                  id="change-password-cancel"
+                  class="settings-secondary-btn">
+            Vazgeç
+          </button>
+
+          <button type="submit"
+                  class="settings-primary-btn">
+            Şifreyi Değiştir
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+    <!-- E-POSTA DEĞİŞTİRME PENCERESİ -->
+
+    <dialog id="change-email-dialog"
+            class="settings-dialog"
+            aria-labelledby="change-email-title">
+
+      <form id="change-email-form">
+
+        <h2 id="change-email-title">
+          ✉️ E-posta Adresimi Değiştir
+        </h2>
+
+        <label for="new-email">Yeni E-posta Adresi</label>
+
+        <input type="email"
+               id="new-email"
+               autocomplete="email"
+               maxlength="254"
+               required>
+
+        <label for="email-current-password">
+          Mevcut Şifre
+        </label>
+
+        <input type="password"
+               id="email-current-password"
+               autocomplete="current-password"
+               maxlength="128"
+               required>
+
+        <p class="settings-note">
+          İşlem sonrasında yeni e-posta adresinle
+          tekrar giriş yapman gerekir.
+        </p>
+
+        <div class="settings-dialog-actions">
+
+          <button type="button"
+                  id="change-email-cancel"
+                  class="settings-secondary-btn">
+            Vazgeç
+          </button>
+
+          <button type="submit"
+                  class="settings-primary-btn">
+            E-postayı Değiştir
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+    <dialog id="remove-photo-dialog" class="settings-dialog">
+
+      <h2>Profil Fotoğrafını Kaldır</h2>
+
+      <p>
+        Profil fotoğrafını kaldırmak istediğine emin misin?
+        Varsayılan profil simgen geri yüklenecektir.
+      </p>
+
+      <div class="settings-dialog-actions">
+
+        <button type="button" id="remove-photo-cancel">
+          Vazgeç
+        </button>
+
+        <button type="button" id="remove-photo-confirm">
+          Fotoğrafı Kaldır
+        </button>
+
+      </div>
+
+    </dialog>
+
+    <!-- HESAP SİLME PENCERESİ -->
+
+    <dialog id="delete-account-dialog"
+            class="settings-dialog"
+            aria-labelledby="delete-account-title">
+
+      <form id="delete-account-form">
+
+        <h2 id="delete-account-title">
+          🗑️ Hesabınızı Silmek İstiyor musunuz?
+        </h2>
+
+        <p>
+          Bu işlem geri alınamaz.
+          Devam etmek için mevcut şifrenizi girin.
+        </p>
+
+        <label for="delete-account-password">
+          Mevcut Şifreniz
+        </label>
+
+        <input type="password"
+               id="delete-account-password"
+               autocomplete="current-password"
+               required>
+
+        <div class="settings-dialog-actions">
+
+          <button type="button"
+                  id="delete-account-cancel"
+                  class="settings-secondary-btn">
+            Vazgeç
+          </button>
+
+          <button type="submit"
+                  id="delete-account-confirm"
+                  class="settings-delete-btn">
+            Hesabımı Kalıcı Olarak Sil
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+  </main>
+
+</div>
+
+<script src="sidebar.js"></script>
+<script src="toast.js"></script>
+<script src="topbar.js"></script>
+<script src="settings.js"></script>
+</body>
 </html>
