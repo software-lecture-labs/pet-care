@@ -35,3 +35,15 @@
 @media(max-width:1200px){.res-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.res-card{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);}.res-date{grid-column:2;grid-row:2;}.res-card-actions{grid-column:1/-1;}.res-provider{grid-row:1/3;}}
 @media(max-width:850px){.res-hero-image{width:29%;}.res-hero{padding:21px;}.res-panel{padding:15px;}}
 @media(max-width:700px){.res-hero-image{display:none;}.res-hero h1{font-size:31px;}.res-stat{padding:12px 9px;gap:8px;}.res-stat-icon{flex-basis:35px;height:35px;font-size:20px;}.res-stat strong{font-size:23px;}.res-stat div span{font-size:11px;}.res-card{grid-template-columns:1fr;gap:11px;padding:13px;}.res-provider,.res-date{grid-column:auto;grid-row:auto;}.res-card-actions{grid-column:1;}.res-search{max-width:none;}.res-panel-head h2{font-size:19px;}.res-filter-top{gap:8px;}.res-types{width:100%;}.res-types button{flex:1;padding:8px 6px;font-size:12px;}.res-card-actions .res-small{width:100%;}.res-detail-grid{grid-template-columns:1fr;}.res-dialog{padding:17px;}}
+/* Rezervasyonlarım banner görselleri */
+.res-hero > .res-hero-art {
+    flex: 0 0 260px;
+    width: 260px;
+    height: 180px;
+}
+
+@media (max-width: 850px) {
+    .res-hero > .res-hero-art {
+        display: none;
+    }
+}
