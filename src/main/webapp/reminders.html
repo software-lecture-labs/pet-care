@@ -1,22 +1,510 @@
 <!doctype html>
 <html lang="tr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PetCare | Hatırlatıcılar</title>
-    <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
-    <div class="app-container">
-      <aside class="sidebar"></aside>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0" />
 
-      <main class="main-content">
-        <h1>🔔 Hatırlatıcılar</h1>
-        <p>Bu sayfa yakında hazırlanacak. 💜</p>
-        <a href="index.html">← Ana Sayfaya Dön</a>
-      </main>
+  <title>PetCare | Hatırlatıcılar</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="reminders.css" />
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <aside class="sidebar"></aside>
+
+  <main class="main-content reminders-page">
+
+    <header class="topbar"></header>
+
+    <!-- KARŞILAMA BANNER'I -->
+    <section class="reminders-hero">
+
+      <div class="reminders-hero-content">
+
+                <span class="reminders-breadcrumb">
+                    PETCARE / HATIRLATICILAR
+                </span>
+
+        <h1>Hatırlatıcılar 🔔</h1>
+
+        <p>
+          Minik dostlarının önemli günlerini unutma!
+          Aşı, bakım, randevu ve ilaç takibini
+          tek bir yerden kolayca yönet.
+        </p>
+
+      </div>
+
+      <div class="reminders-hero-decoration"
+           aria-hidden="true">
+        🐶 🐱
+      </div>
+
+    </section>
+
+    <!-- ÖZET KARTLARI -->
+    <section class="reminders-summary"
+             aria-label="Hatırlatıcı özeti">
+
+      <article class="reminder-summary-card vaccination">
+
+        <div class="reminder-summary-icon">💉</div>
+
+        <div>
+          <p>Aşı Hatırlatıcıları</p>
+          <strong id="vaccinationCount">0</strong>
+          <span>Bekleyen hatırlatıcı</span>
+        </div>
+
+      </article>
+
+      <article class="reminder-summary-card care">
+
+        <div class="reminder-summary-icon">🛁</div>
+
+        <div>
+          <p>Bakım Hatırlatıcıları</p>
+          <strong id="careCount">0</strong>
+          <span>Bekleyen hatırlatıcı</span>
+        </div>
+
+      </article>
+
+      <article class="reminder-summary-card appointment">
+
+        <div class="reminder-summary-icon">📅</div>
+
+        <div>
+          <p>Randevular</p>
+          <strong id="appointmentCount">0</strong>
+          <span>Bekleyen hatırlatıcı</span>
+        </div>
+
+      </article>
+
+      <article class="reminder-summary-card medication">
+
+        <div class="reminder-summary-icon">💊</div>
+
+        <div>
+          <p>İlaç Hatırlatıcıları</p>
+          <strong id="medicationCount">0</strong>
+          <span>Bekleyen hatırlatıcı</span>
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- FİLTRELER VE EKLEME BUTONU -->
+    <section class="reminders-toolbar">
+
+      <div class="reminder-filters"
+           aria-label="Kategori filtreleri">
+
+        <button type="button"
+                class="reminder-filter active"
+                data-type="all"
+                aria-pressed="true">
+          Tümü
+        </button>
+
+        <button type="button"
+                class="reminder-filter"
+                data-type="vaccination"
+                aria-pressed="false">
+          💉 Aşı
+        </button>
+
+        <button type="button"
+                class="reminder-filter"
+                data-type="care"
+                aria-pressed="false">
+          🛁 Bakım
+        </button>
+
+        <button type="button"
+                class="reminder-filter"
+                data-type="appointment"
+                aria-pressed="false">
+          📅 Randevu
+        </button>
+
+        <button type="button"
+                class="reminder-filter"
+                data-type="medication"
+                aria-pressed="false">
+          💊 İlaç
+        </button>
+
+      </div>
+
+      <button type="button"
+              class="reminder-add-button"
+              id="openReminderModal">
+        + Yeni Hatırlatıcı
+      </button>
+
+    </section>
+
+    <!-- ANA İÇERİK -->
+    <div class="reminders-layout">
+
+      <!-- SOL ALAN -->
+      <div class="reminders-lists">
+
+        <!-- YAKLAŞAN HATIRLATICILAR -->
+        <section class="reminder-panel">
+
+          <div class="reminder-panel-header">
+
+            <div>
+              <h2>🔔 Yaklaşan Hatırlatıcılar</h2>
+              <p>Takip etmen gereken önemli günler</p>
+            </div>
+
+            <span class="reminder-count"
+                  id="pendingCount">0</span>
+
+          </div>
+
+          <p id="appointmentLoadWarning"
+             class="appointment-load-warning"
+             role="status"
+             hidden>
+            ⚠ Otomatik randevu hatırlatıcılarının bazıları
+            veya tamamı yüklenemedi.
+          </p>
+
+          <div id="upcomingReminders"
+               class="reminder-list"
+               aria-live="polite">
+
+            <div class="reminder-empty">
+              <span>📋</span>
+              <h3>Henüz hatırlatıcı yok</h3>
+              <p>
+                Yeni bir hatırlatıcı ekleyerek
+                başlayabilirsin.
+              </p>
+            </div>
+
+          </div>
+
+        </section>
+        <!-- OTOMATİK AŞI DEĞERLENDİRMELERİ -->
+        <section class="reminder-panel"
+                 id="vaccinationReviewPanel"
+                 hidden>
+
+          <div class="reminder-panel-header">
+
+            <div>
+              <h2>💉 Aşı Değerlendirmeleri</h2>
+
+              <p>
+                Veteriner değerlendirmesi bekleyen aşılar
+              </p>
+            </div>
+
+            <span class="reminder-count"
+                  id="vaccinationReviewCount">0</span>
+
+          </div>
+
+          <div id="vaccinationReviewList"
+               class="vaccination-review-list"
+               aria-live="polite">
+          </div>
+
+        </section>
+
+        <!-- TAMAMLANAN HATIRLATICILAR -->
+        <section class="reminder-panel">
+
+          <div class="reminder-panel-header">
+
+            <div>
+              <h2>✅ Tamamlanan Hatırlatıcılar</h2>
+              <p>Başarıyla tamamladığın işlemler</p>
+            </div>
+
+            <span class="reminder-count"
+                  id="completedCount">0</span>
+
+          </div>
+
+          <div id="completedReminders"
+               class="reminder-list"
+               aria-live="polite">
+
+            <div class="reminder-empty">
+              <span>🌿</span>
+              <p>Henüz tamamlanan hatırlatıcı yok.</p>
+            </div>
+
+          </div>
+
+        </section>
+
+      </div>
+
+      <!-- SAĞ ALAN -->
+      <aside class="reminders-calendar-area">
+
+        <!-- TAKVİM -->
+        <section class="reminder-panel calendar-panel">
+
+          <h2>📅 Takvim</h2>
+
+          <div class="calendar-navigation">
+
+            <button type="button"
+                    id="previousMonth"
+                    aria-label="Önceki ay">
+              ❮
+            </button>
+
+            <h3 id="calendarMonthYear"></h3>
+
+            <button type="button"
+                    id="nextMonth"
+                    aria-label="Sonraki ay">
+              ❯
+            </button>
+
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>Pzt</span>
+            <span>Sal</span>
+            <span>Çar</span>
+            <span>Per</span>
+            <span>Cum</span>
+            <span>Cmt</span>
+            <span>Paz</span>
+          </div>
+
+          <div id="calendarDays"
+               class="calendar-days">
+          </div>
+
+          <div class="calendar-legend">
+
+                        <span>
+                            <i class="calendar-dot vaccination"></i>
+                            Aşı
+                        </span>
+
+            <span>
+                            <i class="calendar-dot care"></i>
+                            Bakım
+                        </span>
+
+            <span>
+                            <i class="calendar-dot appointment"></i>
+                            Randevu
+                        </span>
+
+            <span>
+                            <i class="calendar-dot medication"></i>
+                            İlaç
+                        </span>
+
+          </div>
+
+        </section>
+
+        <!-- SEÇİLEN GÜNÜN HATIRLATICILARI -->
+        <section class="reminder-panel selected-day-panel">
+
+          <h3 id="selectedDateTitle">
+            Seçilen Gün
+          </h3>
+
+          <div id="selectedDayReminders"
+               aria-live="polite">
+            <p>
+              Hatırlatıcıları görmek için
+              takvimden bir gün seç.
+            </p>
+          </div>
+
+        </section>
+
+      </aside>
+
     </div>
 
-    <script src="sidebar.js"></script>
-  </body>
+    <!-- ALT BİLGİ BANNER'I -->
+    <section class="reminders-tip">
+
+      <div class="reminders-tip-icon">💜</div>
+
+      <div>
+        <h3>Küçük hatırlatmalar, büyük mutluluklar!</h3>
+
+        <p>
+          Düzenli bakım ve sağlık takibi,
+          minik dostlarının daha sağlıklı
+          bir yaşam sürmesine yardımcı olur.
+        </p>
+      </div>
+
+      <span class="reminders-tip-paw"
+            aria-hidden="true">🐾</span>
+
+    </section>
+
+  </main>
+
+</div>
+
+<!-- HATIRLATICI EKLEME / DÜZENLEME MODALI -->
+<dialog id="reminderModal"
+        class="reminder-modal"
+        aria-labelledby="reminderModalTitle">
+
+  <div class="reminder-modal-content">
+
+    <div class="reminder-modal-header">
+
+      <h2 id="reminderModalTitle">
+        Yeni Hatırlatıcı
+      </h2>
+
+      <button type="button"
+              id="closeReminderModal"
+              class="reminder-modal-close"
+              aria-label="Kapat">
+        &times;
+      </button>
+
+    </div>
+
+    <form id="reminderForm">
+
+      <input type="hidden" id="reminderId" />
+
+      <div class="reminder-form-group">
+
+        <label for="reminderPet">
+          Evcil Hayvan
+        </label>
+
+        <select id="reminderPet" required>
+          <option value="">Hayvan seçiniz</option>
+        </select>
+
+      </div>
+
+      <div class="reminder-form-group">
+
+        <label for="reminderTitle">
+          Hatırlatıcı Başlığı
+        </label>
+
+        <input type="text"
+               id="reminderTitle"
+               maxlength="150"
+               placeholder="Örn: Tırnak bakımı"
+               required />
+
+      </div>
+
+      <div class="reminder-form-group">
+
+        <label for="reminderType">
+          Hatırlatıcı Türü
+        </label>
+
+        <select id="reminderType" required>
+
+          <option value="">Kategori seçiniz</option>
+          <option value="vaccination">💉 Aşı</option>
+          <option value="care">🛁 Bakım</option>
+          <option value="appointment">📅 Randevu</option>
+          <option value="medication">💊 İlaç</option>
+
+        </select>
+
+      </div>
+
+      <div class="reminder-form-row">
+
+        <div class="reminder-form-group">
+
+          <label for="reminderDate">Tarih</label>
+
+          <input type="date"
+                 id="reminderDate"
+                 required />
+
+        </div>
+
+        <div class="reminder-form-group">
+
+          <label for="reminderTime">
+            Saat (İsteğe bağlı)
+          </label>
+
+          <input type="time"
+                 id="reminderTime" />
+
+        </div>
+
+      </div>
+
+      <div class="reminder-form-group">
+
+        <label for="reminderDescription">
+          Açıklama (İsteğe bağlı)
+        </label>
+
+        <textarea id="reminderDescription"
+                  rows="4"
+                  maxlength="1000"
+                  placeholder="Eklemek istediğin notlar...">
+                </textarea>
+
+      </div>
+
+      <p id="reminderFormError"
+         class="reminder-form-error"
+         role="alert"
+         hidden>
+      </p>
+
+      <div class="reminder-modal-actions">
+
+        <button type="button"
+                id="cancelReminderModal"
+                class="reminder-cancel-button">
+          Vazgeç
+        </button>
+
+        <button type="submit"
+                class="reminder-save-button"
+                id="saveReminderButton">
+          Hatırlatıcıyı Kaydet
+        </button>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</dialog>
+
+<script src="sidebar.js"></script>
+<script src="topbar.js"></script>
+<script src="reminders.js"></script>
+
+</body>
 </html>

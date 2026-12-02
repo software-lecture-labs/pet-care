@@ -14,17 +14,15 @@ Proje, kullanıcı dostu bir arayüz ve güvenli bir altyapı hedeflenerek geli�
 - Form doğrulamaları ve e-posta benzersizlik kontrolü
 - Başarısız giriş denemelerinin sınırlandırılması (Rate Limiting)
 - Validasyon hatalarında ilgili alan adlarının gösterilmesi
+- Evcil hayvan profili yönetimi
+- Sağlık kayıtları yönetimi
+- Aşı takibi ve veteriner değerlendirmeleri
+- Veteriner randevusu oluşturma ve iptal etme
 - Veteriner kliniklerinin listelenmesi, aranması ve ilçe bazında filtrelenmesi
 - Klinik detayları, Google Maps konum araması ve yol tarifi bağlantıları
 - Pet Sitter
-
-### Planlanan Özellikler
-
-- Evcil hayvan profili yönetimi
-- Aşı ve sağlık kayıtları
-- Veteriner randevuları
-- Hatırlatıcılar
-- rezervasyon işlemleri
+- Manuel ve otomatik hatırlatıcı yönetimi
+- Kategori bazlı filtreleme ve interaktif hatırlatıcı takvimi
 
 ## Kullanılan Teknolojiler
 
@@ -84,12 +82,17 @@ aşağıdaki SQL dosyalarını belirtilen sırayla çalıştırın:
 |---|---|---|
 | 1 | `schema.sql` | Kullanıcı ve hayvan tablolarını oluşturur. |
 | 2 | `appointments_schema.sql` | Veteriner, müsait saat ve randevu tablolarını oluşturur. |
-| 3 | `health_records_schema.sql` | Hayvanlara ait sağlık kayıtları tablosunu oluşturur. |
-| 4 | `clinics_schema.sql` | Klinik tablosunu ve veteriner-klinik ilişkisini oluşturur. |
-| 5 | `appointments_seed.sql` | Geliştirme ve test için örnek veterinerleri ve müsait saatleri ekler. |
-| 6 | `clinics_real_seed.sql` | Veteriner Ara sayfası için klinik kayıtlarını ekler. |
-| 7 (isteğe bağlı) | `clinics_seed.sql` | Geliştirme ve test için demo klinik kaydını ekler. |
-| 8 | `pet_sitters_schema.sql` | Bakıcı profilleri ve bakım talepleri tablolarını oluşturur. |
+| 3 | `health_records_schema.sql` | Sağlık kayıtları tablosunu oluşturur. |
+| 4 | `health_records_vaccine_details.sql` | Sağlık kayıtlarına aşı türü ve ürün bilgilerini ekler. |
+| 5 | `health_records_vaccine_dose.sql` | Sağlık kayıtlarına aşı doz bilgisini ekler. |
+| 6 | `vaccinations_schema.sql` | Aşı takibi tablosunu oluşturur. |
+| 7 | `vaccinations_health_record_link.sql` | Aşı ve sağlık kayıtları arasındaki ilişkiyi oluşturur. |
+| 8 | `clinics_schema.sql` | Klinik tablosunu ve veteriner-klinik ilişkisini oluşturur. |
+| 9 | `appointments_seed.sql` | Örnek veterinerleri ve müsait saatleri ekler. |
+| 10 | `clinics_real_seed.sql` | Veteriner Ara sayfası için klinik kayıtlarını ekler. |
+| 11 (isteğe bağlı) | `clinics_seed.sql` | Demo klinik kaydını ekler. |
+| 12 | `pet_sitters_schema.sql` | Bakıcı profilleri ve bakım talepleri tablolarını oluşturur. |
+| 13 | `reminders_schema.sql` | Manuel hatırlatıcılar tablosunu oluşturur. |
 SQL dosyaları aşağıdaki dizinde bulunmaktadır:
 
 ```text
@@ -126,6 +129,64 @@ Oluşturulan tablolar:
 - `pet_sitters`
 - `pet_sitter_requests`
 
+#### Hatırlatıcılar Modülü
+
+Hatırlatıcılar modülü, evcil hayvanların aşı, bakım,
+randevu ve ilaç süreçlerinin tek bir sayfa üzerinden
+takip edilmesini sağlar.
+
+Modülün özellikleri:
+
+- Evcil hayvan bazında manuel hatırlatıcı oluşturma.
+- Hatırlatıcıları düzenleme ve silme.
+- Hatırlatıcıları tamamlandı olarak işaretleme.
+- Tamamlanan hatırlatıcıları yeniden etkinleştirme.
+- Aşı, bakım, randevu ve ilaç kategorilerine göre filtreleme.
+- Yaklaşan ve tamamlanan hatırlatıcıların ayrı listelenmesi.
+- Kategori bazlı özet kartları ve kalan gün hesaplaması.
+- İnteraktif aylık takvim ve seçilen güne ait kayıtların gösterilmesi.
+- Otomatik veteriner randevusu hatırlatıcıları.
+- Veteriner değerlendirmesi gerektiren aşıların gösterilmesi.
+- API hatalarında diğer modül işlevlerinin çalışmaya devam etmesi.
+
+##### Veritabanı Bağımlılığı
+
+Manuel hatırlatıcılar `reminders` tablosunda saklanır.
+Kurulum için `reminders_schema.sql` dosyası çalıştırılmalıdır.
+
+Bu dosya mevcut `users` ve `pets` tablolarına bağımlıdır.
+
+Kullanıcı veya evcil hayvan silindiğinde ilişkili manuel
+hatırlatıcılar ON DELETE CASCADE ile otomatik olarak silinir.
+
+##### Otomatik Randevu Entegrasyonu
+
+Veteriner randevuları mevcut randevu API'sinden alınarak
+hatırlatıcı listesine ve takvime otomatik olarak yansıtılır.
+
+İptal edilen randevular hatırlatıcı listesinde gösterilmez.
+Otomatik randevu kayıtları Randevular modülü üzerinden yönetilir.
+
+Otomatik kayıtlar reminders tablosuna tekrar kaydedilmez.
+Böylece veri tekrarının ve senkronizasyon sorunlarının
+önüne geçilmesi amaçlanır.
+
+##### Otomatik Aşı Değerlendirmeleri
+
+Aşı değerlendirmeleri mevcut Aşı Takibi modülünden alınır.
+
+Kesin aşı tarihi belirlenemeyen kayıtlar için tahmini
+bir tarih oluşturulmaz. Bu kayıtlar veteriner değerlendirmesi
+gerektiren aşılar olarak ayrı bir panelde gösterilir.
+
+Tarihi belirlenmemiş değerlendirmeler takvime ve bekleyen
+hatırlatıcı sayaçlarına dahil edilmez.
+
+##### Güvenlik
+
+Hatırlatıcı işlemlerinde mevcut oturum yönetimi kullanılır.
+Kullanıcılar yalnızca kendilerine ait evcil hayvanlar
+ve manuel hatırlatıcılar üzerinde işlem yapabilir.
 
 #### Türkçe Arama ve PostgreSQL Gereksinimi
 
@@ -352,6 +413,26 @@ Testlerde aşağıdaki durumlar kontrol edilmektedir:
 - Başarılı giriş sonrasında sayacın sıfırlanması
 - Engelleme süresinin dolması
 - Süresi dolan kayıtların temizlenmesi
+
+### Hatırlatıcılar Modülü Testleri
+
+Hatırlatıcılar modülü için JUnit 5 ve Mockito kullanılarak
+birim testleri hazırlanmıştır.
+
+Ayrıca API ve arayüz üzerinden aşağıdaki senaryolar
+manuel olarak doğrulanmıştır:
+
+- Hatırlatıcı oluşturma, listeleme, düzenleme ve silme.
+- Hatırlatıcı tamamlama ve yeniden etkinleştirme.
+- Oturum ve kullanıcı yetkilendirme kontrolleri.
+- Kategori filtreleri ve takvim senkronizasyonu.
+- Otomatik aşı değerlendirmelerinin gösterilmesi.
+- Randevu oluşturma ve iptal senkronizasyonu.
+- Aşı ve randevu API bağlantı hatalarının yönetilmesi.
+
+Mevcut randevu API'sinde tamamlama işlemi bulunmadığından
+tamamlanan otomatik randevu senaryosu henüz uçtan uca
+doğrulanmamıştır.
 
 Testleri çalıştırmak için:
 
