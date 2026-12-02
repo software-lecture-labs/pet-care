@@ -30,7 +30,7 @@ window.petCareAuthReady = (async function () {
   }
 })();
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', async function () {
   const topbar = document.querySelector('.topbar');
 
   if (!topbar) return;
@@ -151,5 +151,183 @@ document.addEventListener('DOMContentLoaded', function () {
             </button>
 
         </div>
-    `;
+     `;
+
+  // ========================================
+  // BİLDİRİM VE PROFİL PANELLERİ
+  // ========================================
+
+  const panels = [
+    {
+      button: document.getElementById('notification-btn'),
+      panel: document.getElementById('notification-panel'),
+    },
+    {
+      button: document.getElementById('profile-btn'),
+      panel: document.getElementById('profile-panel'),
+    },
+  ].filter(item => item.button && item.panel);
+
+  function closeAllPanels() {
+    panels.forEach(item => {
+      item.panel.hidden = true;
+      item.button.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  panels.forEach(item => {
+    item.button.addEventListener('click', event => {
+
+      event.stopPropagation();
+
+      const willOpen = item.panel.hidden;
+
+      closeAllPanels();
+
+      if (willOpen) {
+        item.panel.hidden = false;
+        item.button.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.addEventListener('click', event => {
+
+    const clickedInside = panels.some(item =>
+        item.panel.contains(event.target) ||
+        item.button.contains(event.target)
+    );
+
+    if (!clickedInside) {
+      closeAllPanels();
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+
+    if (event.key === 'Escape') {
+
+      const openPanel = panels.find(
+          item => !item.panel.hidden
+      );
+
+      if (openPanel) {
+        closeAllPanels();
+        openPanel.button.focus();
+      }
+    }
+  });
+
+  // ========================================
+// KULLANICI PROFİL BİLGİLERİ
+// ========================================
+
+  try {
+    const user = await window.petCareAuthReady;
+
+    if (!user) return;
+
+    const fullName = [user.firstName, user.lastName]
+        .filter(Boolean)
+        .join(' ');
+
+    document.getElementById('profile-name').textContent =
+        fullName || 'Kullanıcı';
+
+    document.getElementById('profile-fullname').textContent =
+        fullName || '-';
+
+    document.getElementById('profile-email').textContent =
+        user.email || '-';
+
+  } catch (error) {
+    console.error('Profil bilgileri yüklenemedi:', error);
+  }
+
+  // ========================================
+  // 4. ÇIKIŞ YAPMA
+  // ========================================
+
+  const logoutButton = document.getElementById('logout-btn');
+
+  if (logoutButton) {
+    logoutButton.addEventListener('click', async function () {
+      logoutButton.disabled = true;
+      logoutButton.textContent = 'Çıkış yapılıyor...';
+
+      try {
+        const response = await fetch('api/auth/logout', {
+          method: 'POST',
+          credentials: 'same-origin',
+        });
+
+        if (!response.ok) {
+          throw new Error('Çıkış işlemi başarısız.');
+        }
+
+        // Oturum kapatıldı, giriş sayfasına dön.
+        window.location.replace('login.html');
+      } catch (error) {
+        console.error('Çıkış hatası:', error);
+
+        alert('Çıkış yapılamadı. Lütfen tekrar deneyin.');
+
+        logoutButton.disabled = false;
+        logoutButton.textContent = '🚪 Çıkış Yap';
+      }
+    });
+  }
+  // ========================================
+  // 5. ARAMA KUTUSU
+  // ========================================
+
+  const searchInput = document.querySelector('.search-box input');
+  const searchMessage = document.getElementById('search-message');
+
+  function hideSearchMessage() {
+    if (!searchMessage) return;
+    searchMessage.hidden = true;
+    searchMessage.textContent = '';
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', hideSearchMessage);
+    searchInput.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter') return;
+
+      event.preventDefault();
+      hideSearchMessage();
+
+      const searchText = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+
+      if (!searchText) return;
+
+      if (searchText.includes('hayvan') || searchText.includes('petlerim')) {
+        window.location.href = 'pets.html';
+      } else if (searchText.includes('randevu')) {
+        window.location.href = 'appointments.html';
+      } else if (searchText.includes('sağlık') || searchText.includes('sağlik')) {
+        window.location.href = 'health-records.html';
+      } else if (searchText.includes('aşı')) {
+        window.location.href = 'vaccinations.html';
+      } else if (searchText.includes('veteriner') || searchText.includes('klinik')) {
+        window.location.href = 'veterinarians.html';
+      } else if (searchText.includes('bakıcı') || searchText.includes('pet sitter')) {
+        window.location.href = 'pet-sitters.html';
+      } else if (searchText.includes('rezervasyon')) {
+        window.location.href = 'reservations.html';
+      } else if (searchText.includes('hatırlat')) {
+        window.location.href = 'reminders.html';
+      } else if (searchText.includes('ayar')) {
+        window.location.href = 'settings.html';
+      } else {
+        if (searchMessage) {
+          searchMessage.textContent =
+              'Bu isimde bir sayfa bulunamadı. Lütfen menüdeki sayfa adlarından birini arayın. 💜';
+          searchMessage.hidden = false;
+        }
+      }
+    });
+  }
+
+
 });
