@@ -4,6 +4,7 @@ import com.petcare.entity.User;
 import com.petcare.entity.UserSettings;
 import com.petcare.repository.UserRepository;
 import com.petcare.repository.UserSettingsRepository;
+import com.petcare.storage.PetPhotoStorage;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,7 +29,8 @@ class SettingsServiceTest {
 
         settingsService = new SettingsService(
                 userRepository,
-                userSettingsRepository
+                userSettingsRepository,
+                mock(PetPhotoStorage.class)
         );
 
         user = new User();

@@ -9,8 +9,8 @@ import com.petcare.storage.PetPhotoStorage;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Status;
 import jakarta.transaction.TransactionSynchronizationRegistry;
-import java.util.Locale;
 import jakarta.persistence.PersistenceException;
+import java.util.stream.Stream;
 
 import java.util.List;
 
@@ -179,11 +179,13 @@ public class AuthService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Kullanıcı bulunamadı."
                 ));
-
-        // Kullanıcının fotoğraf yollarını al.
-        List<String> photoPaths = petRepository.findByUserId(userId)
-                .stream()
-                .map(Pet::getPhotoPath)
+// Kullanıcının hayvan ve profil fotoğrafı yollarını al.
+        List<String> photoPaths = Stream.concat(
+                        petRepository.findByUserId(userId)
+                                .stream()
+                                .map(Pet::getPhotoPath),
+                        Stream.of(user.getProfilePhotoPath())
+                )
                 .filter(path -> path != null && !path.isBlank())
                 .distinct()
                 .toList();
