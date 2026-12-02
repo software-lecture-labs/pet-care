@@ -95,7 +95,13 @@ document.addEventListener('DOMContentLoaded', async function () {
                     aria-expanded="false"
                     aria-controls="profile-panel">
 
-                    <div class="avatar">👩</div>
+                   <div class="avatar">
+    <span id="topbar-avatar-placeholder">👩</span>
+
+    <img id="topbar-profile-photo"
+         alt="Profil fotoğrafı"
+         hidden>
+</div>
 
                     <div class="user-info">
                         <strong id="profile-name">Kullanıcı</strong>
@@ -545,6 +551,51 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     document.getElementById('profile-email').textContent =
         user.email || '-';
+    const topbarPhoto =
+        document.getElementById('topbar-profile-photo');
+
+    const topbarPlaceholder =
+        document.getElementById('topbar-avatar-placeholder');
+
+    window.refreshTopbarProfilePhoto = function (hasPhoto) {
+
+      topbarPhoto.hidden = !hasPhoto;
+      topbarPlaceholder.hidden = hasPhoto;
+
+      if (hasPhoto) {
+        topbarPhoto.src =
+            `api/settings/profile-photo?t=${Date.now()}`;
+      } else {
+        topbarPhoto.removeAttribute('src');
+      }
+    };
+
+    topbarPhoto.addEventListener('error', function () {
+
+      topbarPhoto.hidden = true;
+      topbarPlaceholder.hidden = false;
+
+    });
+
+    fetch('api/settings/profile', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('Profil fotoğrafı yüklenemedi.');
+          }
+
+          return response.json();
+        })
+        .then(profile => {
+          window.refreshTopbarProfilePhoto(
+              profile.hasProfilePhoto === true
+          );
+        })
+        .catch(error => {
+          console.error('Profil fotoğrafı hatası:', error);
+        });
 
   } catch (error) {
     console.error('Profil bilgileri yüklenemedi:', error);
