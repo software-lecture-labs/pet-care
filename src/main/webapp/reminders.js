@@ -42,6 +42,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     let appointmentLoadFailed = false;
     let vaccinationReviews = [];
     let vaccinationReviewLoadFailed = false;
+    let reminderPreferences = {
+        vaccinationEnabled: true,
+        careEnabled: true,
+        appointmentEnabled: true,
+        medicationEnabled: true
+    };
+
+    let preferencesLoadFailed = false;
     let activeFilter = "all";
     let calendarDate = new Date();
     let selectedDate = getLocalDate();
@@ -244,6 +252,125 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     /* ==========================================
+   HATIRLATICI TERCİHLERİ
+========================================== */
+
+    async function loadReminderPreferences() {
+
+        preferencesLoadFailed = false;
+
+        try {
+
+            const response = await fetch(
+                "api/settings/preferences",
+                {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    "Hatırlatıcı tercihleri yüklenemedi."
+                );
+            }
+
+            const data = await response.json();
+
+            const keys = [
+                "vaccinationEnabled",
+                "careEnabled",
+                "appointmentEnabled",
+                "medicationEnabled"
+            ];
+
+            if (!data || !keys.every(
+                key => typeof data[key] === "boolean"
+            )) {
+                throw new Error(
+                    "Geçersiz tercih API yanıtı."
+                );
+            }
+
+            reminderPreferences = {
+                vaccinationEnabled: data.vaccinationEnabled,
+                careEnabled: data.careEnabled,
+                appointmentEnabled: data.appointmentEnabled,
+                medicationEnabled: data.medicationEnabled
+            };
+
+        } catch (error) {
+
+            preferencesLoadFailed = true;
+
+            console.error(
+                "Hatırlatıcı tercihleri yüklenemedi:",
+                error
+            );
+        }
+    }
+
+    function isReminderEnabled(type) {
+
+        const preferenceKeys = {
+            vaccination: "vaccinationEnabled",
+            care: "careEnabled",
+            appointment: "appointmentEnabled",
+            medication: "medicationEnabled"
+        };
+
+        return reminderPreferences[
+            preferenceKeys[type]
+            ] !== false;
+    }
+
+    function renderPreferenceNotice() {
+
+        document.getElementById("reminderPreferenceNotice")
+            ?.remove();
+
+        const disabledCategories = Object.keys(categories)
+            .filter(type => !isReminderEnabled(type))
+            .map(type => categories[type].label);
+
+        if (!preferencesLoadFailed
+            && disabledCategories.length === 0) {
+            return;
+        }
+
+        const notice = document.createElement("div");
+
+        notice.id = "reminderPreferenceNotice";
+        notice.className = "reminder-preference-notice";
+        notice.setAttribute("role", "status");
+
+        const message = document.createElement("span");
+
+        if (preferencesLoadFailed) {
+
+            message.textContent =
+                "⚠ Hatırlatıcı tercihleri yüklenemedi. "
+                + "Tüm hatırlatmalar açık olarak gösteriliyor.";
+
+        } else {
+
+            message.textContent =
+                "🔕 Kapalı hatırlatma kategorileri: "
+                + disabledCategories.join(", ")
+                + ". Mevcut manuel kayıtların korunuyor.";
+        }
+
+        const link = document.createElement("a");
+
+        link.href = "settings.html";
+        link.textContent = "Ayarları Yönet →";
+
+        notice.append(message, link);
+
+        upcomingList.before(notice);
+    }
+
+    /* ==========================================
        HATIRLATICILARI GETİR
     ========================================== */
 
@@ -363,8 +490,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         const isCompleted =
             reminder.status === "completed";
 
-        const dateStatus =
-            getDateStatus(reminder.reminderDate);
+        const dateStatus = isReminderEnabled(reminder.type)
+            ? getDateStatus(reminder.reminderDate)
+            : {
+                text: "Hatırlatma kapalı",
+                className: ""
+            };
 
         const time = reminder.reminderTime
             ? reminder.reminderTime.slice(0, 5)
@@ -553,6 +684,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         try {
 
+            await loadReminderPreferences();
+            renderPreferenceNotice();
             await loadPets();
             await loadAppointmentReminders();
             await loadReminders();
@@ -1193,6 +1326,13 @@ document.addEventListener("DOMContentLoaded", async () => {
             changeCalendarMonth(1);
         });
     async function loadVaccinationReviews() {
+        vaccinationReviews = [];
+        vaccinationReviewLoadFailed = false;
+
+        if (!isReminderEnabled("vaccination")) {
+            renderVaccinationReviews();
+            return;
+        }
 
         const results = await Promise.allSettled(
             availablePets.map(async pet => {
@@ -1333,6 +1473,9 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         appointmentReminders = [];
         appointmentLoadFailed = false;
+        if (!isReminderEnabled("appointment")) {
+            return;
+        }
 
         try {
 
