@@ -75,28 +75,9 @@ document.addEventListener('DOMContentLoaded', async function () {
                      class="notification-panel"
                      hidden>
 
-                    <h3>🔔 Bildirimler</h3>
-
-                    <p class="demo-data-note">
-                        ℹ️ Bu bildirimler tanıtım amaçlı örnek verilerdir.
-                    </p>
-
-                    <div class="notification-item">
-                        <span>💉</span>
-                        <div>
-                            <strong>Pamuk — Kuduz Aşısı</strong>
-                            <small>5 Kasım 2026</small>
-                        </div>
-                    </div>
-
-                    <div class="notification-item">
-                        <span>💊</span>
-                        <div>
-                            <strong>Boncuk — Vitamin Takviyesi</strong>
-                            <small>2 Kasım 2026</small>
-                        </div>
-                    </div>
-
+                   <div id="notification-list" aria-live="polite">
+    <p>Bildirimler yükleniyor...</p>
+</div>
                     <a href="reminders.html" class="notification-all">
                         Tüm Hatırlatıcıları Gör →
                     </a>
@@ -168,6 +149,327 @@ document.addEventListener('DOMContentLoaded', async function () {
     },
   ].filter(item => item.button && item.panel);
 
+  async function loadAppointmentNotifications() {
+
+    const response = await fetch('api/appointments', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('Randevu bildirimleri yüklenemedi.');
+    }
+
+    const appointments = await response.json();
+
+    if (!Array.isArray(appointments)) {
+      throw new Error('Geçersiz randevu verisi.');
+    }
+
+    return appointments
+        .filter(appointment =>
+            appointment.status === 'scheduled'
+        )
+        .map(appointment => {
+
+          const date = new Date(appointment.startTime);
+
+          if (!appointment.startTime ||
+              Number.isNaN(date.getTime())) {
+            return null;
+          }
+
+          const year = date.getFullYear();
+
+          const month = String(
+              date.getMonth() + 1
+          ).padStart(2, '0');
+
+          const day = String(
+              date.getDate()
+          ).padStart(2, '0');
+
+          return {
+            id: `appointment-${appointment.id}`,
+            petId: appointment.petId,
+            title: appointment.reason || 'Veteriner Randevusu',
+            type: 'appointment',
+            reminderDate: `${year}-${month}-${day}`,
+            status: 'pending',
+            source: 'appointment'
+          };
+        })
+        .filter(Boolean);
+  }
+  async function loadVaccinationNotifications() {
+
+    const response = await fetch('api/pets', {
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('Hayvan bilgileri yüklenemedi.');
+    }
+
+    const pets = await response.json();
+
+    if (!Array.isArray(pets)) {
+      throw new Error('Geçersiz hayvan verisi.');
+    }
+
+    const results = await Promise.allSettled(
+        pets.map(async pet => {
+
+          const response = await fetch(
+              `api/vaccinations/schedule?petId=${encodeURIComponent(pet.id)}`,
+              {
+                credentials: 'same-origin',
+                cache: 'no-store'
+              }
+          );
+
+          if (!response.ok) {
+            throw new Error('Aşı bilgileri yüklenemedi.');
+          }
+
+          const data = await response.json();
+
+          if (!Array.isArray(data)) {
+            throw new Error('Geçersiz aşı verisi.');
+          }
+
+          return data
+              .filter(item =>
+                  item.veterinarianReviewRequired === true
+              )
+              .map(item => ({
+                title: `${pet.name} — ${item.vaccineName || 'Aşı'}`,
+                description: 'Veteriner değerlendirmesi gerekli'
+              }));
+        })
+    );
+
+    return {
+      notifications: results
+          .filter(result => result.status === 'fulfilled')
+          .flatMap(result => result.value),
+
+      failed: results.some(
+          result => result.status === 'rejected'
+      )
+    };
+  }
+
+  async function loadNotifications() {
+
+    const list = document.getElementById('notification-list');
+
+    if (!list) return;
+
+    list.textContent = 'Bildirimler yükleniyor...';
+
+    try {
+
+      const [preferencesResponse, remindersResponse] =
+          await Promise.all([
+            fetch('api/settings/preferences', {
+              credentials: 'same-origin',
+              cache: 'no-store'
+            }),
+            fetch('api/reminders', {
+              credentials: 'same-origin',
+              cache: 'no-store'
+            })
+          ]);
+
+      if (!preferencesResponse.ok || !remindersResponse.ok) {
+        throw new Error('Bildirimler yüklenemedi.');
+      }
+
+      const preferences = await preferencesResponse.json();
+      const reminders = await remindersResponse.json();
+
+      const categories = {
+        vaccination: {
+          icon: '💉',
+          preference: 'vaccinationEnabled'
+        },
+        care: {
+          icon: '🛁',
+          preference: 'careEnabled'
+        },
+        appointment: {
+          icon: '📅',
+          preference: 'appointmentEnabled'
+        },
+        medication: {
+          icon: '💊',
+          preference: 'medicationEnabled'
+        }
+      };
+
+      let appointmentNotifications = [];
+      let appointmentNotificationsFailed = false;
+
+      if (preferences.appointmentEnabled === true) {
+
+        try {
+
+          appointmentNotifications =
+              await loadAppointmentNotifications();
+
+        } catch (error) {
+
+          appointmentNotificationsFailed = true;
+
+          console.error(
+              'Randevu bildirimleri yüklenemedi:',
+              error
+          );
+        }
+      }
+
+      let vaccinationNotifications = [];
+      let vaccinationNotificationsFailed = false;
+
+      if (preferences.vaccinationEnabled === true) {
+
+        try {
+
+          const result =
+              await loadVaccinationNotifications();
+
+          vaccinationNotifications = result.notifications;
+          vaccinationNotificationsFailed = result.failed;
+
+        } catch (error) {
+
+          vaccinationNotificationsFailed = true;
+
+          console.error(
+              'Aşı bildirimleri yüklenemedi:',
+              error
+          );
+        }
+      }
+
+      const notifications = [
+        ...reminders,
+        ...appointmentNotifications
+      ]
+          .filter(reminder => {
+
+            const category = categories[reminder.type];
+
+            return reminder.status === 'pending'
+                && category
+                && preferences[category.preference] === true;
+
+          })
+          .sort((a, b) =>
+              a.reminderDate.localeCompare(b.reminderDate)
+          )
+          .slice(0, 5);
+
+      list.replaceChildren();
+
+      list.replaceChildren();
+
+      if (appointmentNotificationsFailed) {
+
+        const warning = document.createElement('p');
+
+        warning.textContent =
+            '⚠ Randevu bildirimleri yüklenemedi.';
+
+        list.appendChild(warning);
+      }
+
+      if (vaccinationNotificationsFailed) {
+
+        const warning = document.createElement('p');
+
+        warning.textContent =
+            '⚠ Bazı aşı bildirimleri yüklenemedi.';
+
+        list.appendChild(warning);
+      }
+
+      vaccinationNotifications.slice(0, 3).forEach(notification => {
+
+        const item = document.createElement('div');
+        item.className = 'notification-item';
+
+        const icon = document.createElement('span');
+        icon.textContent = '💉';
+
+        const details = document.createElement('div');
+
+        const title = document.createElement('strong');
+        title.textContent = notification.title;
+
+        const description = document.createElement('small');
+        description.textContent = notification.description;
+
+        details.append(title, description);
+        item.append(icon, details);
+        list.appendChild(item);
+      });
+
+      if (notifications.length === 0 &&
+          vaccinationNotifications.length === 0) {
+
+        const empty = document.createElement('p');
+
+        empty.textContent =
+            appointmentNotificationsFailed ||
+            vaccinationNotificationsFailed
+                ? 'Yüklenebilen bildirim bulunmuyor.'
+                : 'Gösterilecek bildirimin bulunmuyor. 🐾';
+
+        list.appendChild(empty);
+
+        return;
+      }
+
+      notifications.forEach(reminder => {
+
+        const item = document.createElement('div');
+        item.className = 'notification-item';
+
+        const icon = document.createElement('span');
+        icon.textContent = categories[reminder.type].icon;
+
+        const details = document.createElement('div');
+
+        const title = document.createElement('strong');
+        title.textContent = reminder.title;
+
+        const date = document.createElement('small');
+
+        date.textContent = new Date(
+            `${reminder.reminderDate}T12:00:00`
+        ).toLocaleDateString('tr-TR', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        });
+
+        details.append(title, date);
+        item.append(icon, details);
+        list.appendChild(item);
+      });
+
+    } catch (error) {
+
+      console.error('Bildirim yükleme hatası:', error);
+
+      list.textContent =
+          'Bildirimler yüklenemedi. Lütfen tekrar dene.';
+    }
+  }
+
   function closeAllPanels() {
     panels.forEach(item => {
       item.panel.hidden = true;
@@ -187,6 +489,10 @@ document.addEventListener('DOMContentLoaded', async function () {
       if (willOpen) {
         item.panel.hidden = false;
         item.button.setAttribute('aria-expanded', 'true');
+
+        if (item.button.id === 'notification-btn') {
+          loadNotifications();
+        }
       }
     });
   });
