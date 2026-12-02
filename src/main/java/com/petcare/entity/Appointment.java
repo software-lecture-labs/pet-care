@@ -19,8 +19,14 @@ public class Appointment {
     @Column(name = "pet_id", nullable = false)
     private Long petId;
 
-    @Column(name = "availability_id", nullable = false)
+    @Column(name = "availability_id")
     private Long availabilityId;
+
+    @Column(name = "clinic_id")
+    private Long clinicId;
+
+    @Column(name = "planned_at")
+    private OffsetDateTime plannedAt;
 
     @Column(name = "reason", length = 255)
     private String reason;
@@ -71,6 +77,11 @@ public class Appointment {
     public void setAvailabilityId(Long availabilityId) {
         this.availabilityId = availabilityId;
     }
+
+    public Long getClinicId() { return clinicId; }
+    public void setClinicId(Long clinicId) { this.clinicId = clinicId; }
+    public OffsetDateTime getPlannedAt() { return plannedAt; }
+    public void setPlannedAt(OffsetDateTime plannedAt) { this.plannedAt = plannedAt; }
 
     public String getReason() {
         return reason;

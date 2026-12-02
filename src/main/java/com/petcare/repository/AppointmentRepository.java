@@ -42,24 +42,25 @@ public class AppointmentRepository {
                             a.notes,
                             a.status,
                             to_char(
-                                va.start_time AT TIME ZONE 'UTC',
+                                COALESCE(a.planned_at, va.start_time) AT TIME ZONE 'UTC',
                                 'YYYY-MM-DD"T"HH24":"MI":"SS"Z"'
                             ) AS start_time,
                             v.id AS veterinarian_id,
-                            v.full_name,
-                            v.clinic_name,
+                            CASE WHEN a.clinic_id IS NOT NULL THEN 'Veteriner kliniği' ELSE v.full_name END,
+                            COALESCE(c.name, v.clinic_name),
                             p.name AS pet_name,
                             p.type AS pet_type
                         FROM appointments a
                         JOIN pets p
                             ON p.id = a.pet_id
-                        JOIN vet_availability va
+                        LEFT JOIN vet_availability va
                             ON va.id = a.availability_id
-                        JOIN veterinarians v
+                        LEFT JOIN veterinarians v
                             ON v.id = va.veterinarian_id
+                        LEFT JOIN clinics c ON c.id = a.clinic_id
                         WHERE a.user_id = ?1
                             AND p.user_id = ?2
-                        ORDER BY va.start_time DESC
+                        ORDER BY COALESCE(a.planned_at, va.start_time) DESC
                         """)
                 .setParameter(1, userId)
                 .setParameter(2, userId)
@@ -74,12 +75,12 @@ public class AppointmentRepository {
             AppointmentDetail appointment = new AppointmentDetail(
                     ((Number) row[0]).longValue(),
                     ((Number) row[1]).longValue(),
-                    ((Number) row[2]).longValue(),
+                    row[2] == null ? null : ((Number) row[2]).longValue(),
                     (String) row[3],
                     (String) row[4],
                     (String) row[5],
                     (String) row[6],
-                    ((Number) row[7]).longValue(),
+                    row[7] == null ? null : ((Number) row[7]).longValue(),
                     (String) row[8],
                     (String) row[9],
                     (String) row[10],
@@ -158,6 +159,24 @@ public class AppointmentRepository {
         return count.longValue() > 0;
     }
 
+    public boolean isClinicBookable(Long clinicId) {
+        Number count = (Number) em.createNativeQuery("""
+                SELECT COUNT(*) FROM clinics
+                WHERE id = ?1 AND is_active = TRUE AND is_demo = FALSE
+                """).setParameter(1, clinicId).getSingleResult();
+        return count.longValue() > 0;
+    }
+
+    public List<String> findBookedClinicTimes(Long clinicId, String date) {
+        List<?> rows = em.createNativeQuery("""
+                SELECT to_char(planned_at AT TIME ZONE 'Europe/Istanbul', 'HH24:MI')
+                FROM appointments
+                WHERE clinic_id = ?1 AND status = 'scheduled'
+                  AND CAST(planned_at AT TIME ZONE 'Europe/Istanbul' AS date) = CAST(?2 AS date)
+                """).setParameter(1, clinicId).setParameter(2, date).getResultList();
+        return rows.stream().map(Object::toString).toList();
+    }
+
     // Veritabanı kısıtlarının hemen kontrol edilmesini sağlar
     public void flush() {
         try {
@@ -179,8 +198,9 @@ public class AppointmentRepository {
 
                 if ("23505".equals(sqlException.getSQLState())
                         && sqlException.getServerErrorMessage() != null
-                        && "uq_active_appointment_slot".equals(
-                        sqlException.getServerErrorMessage().getConstraint())) {
+                        && java.util.Set.of("uq_active_appointment_slot",
+                                "uq_active_appointment_clinic_time", "uq_active_appointment_pet_time")
+                        .contains(String.valueOf(sqlException.getServerErrorMessage().getConstraint()))) {
 
                     return new AppointmentSlotConflictException(
                             "Bu randevu saati dolu.",

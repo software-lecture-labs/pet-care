@@ -81,6 +81,20 @@ public class AppointmentController {
         return Response.ok(appointments).build();
     }
 
+    // Klinik ve tarih bazında dolu saatler (kullanıcı bilgisi içermez).
+    @GET
+    @Path("/booked-times")
+    public Response getBookedTimes(@QueryParam("clinicId") Long clinicId,
+                                   @QueryParam("date") String date) {
+        if (getCurrentUserId() == null) return error(401, "Oturum açmanız gerekiyor.");
+        try {
+            return Response.ok(appointmentService.getBookedClinicTimes(clinicId, date))
+                    .header("Cache-Control", "no-store").build();
+        } catch (IllegalArgumentException e) {
+            return error(400, e.getMessage());
+        }
+    }
+
     // POST /api/appointments
     // Yeni randevu oluştur
     @POST
@@ -100,7 +114,10 @@ public class AppointmentController {
         try {
 
             Appointment appointment =
-                    appointmentService.createAppointment(
+                    data.getClinicId() != null
+                            ? appointmentService.createClinicAppointment(userId, data.getPetId(),
+                            data.getClinicId(), data.getDate(), data.getTime(), data.getReason(), data.getNotes())
+                            : appointmentService.createAppointment(
                             userId,
                             data.getPetId(),
                             data.getAvailabilityId(),
@@ -165,6 +182,9 @@ public class AppointmentController {
 
         private Long petId;
         private Long availabilityId;
+        private Long clinicId;
+        private String date;
+        private String time;
         private String reason;
         private String notes;
 
@@ -186,6 +206,13 @@ public class AppointmentController {
         public void setAvailabilityId(Long availabilityId) {
             this.availabilityId = availabilityId;
         }
+
+        public Long getClinicId() { return clinicId; }
+        public void setClinicId(Long clinicId) { this.clinicId = clinicId; }
+        public String getDate() { return date; }
+        public void setDate(String date) { this.date = date; }
+        public String getTime() { return time; }
+        public void setTime(String time) { this.time = time; }
 
         public String getReason() {
             return reason;
