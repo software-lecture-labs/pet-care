@@ -27,6 +27,15 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
+    @Column(name = "phone", length = 30)
+    private String phone;
+
+    @Column(name = "location", length = 150)
+    private String location;
+
+    @Column(name = "profile_photo_path", columnDefinition = "TEXT")
+    private String profilePhotoPath;
+
     public User() {
     }
 
@@ -68,6 +77,29 @@ public class User {
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
+    }
+
+    public String getProfilePhotoPath() {
+        return profilePhotoPath;
+    }
+
+    public void setProfilePhotoPath(String profilePhotoPath) {
+        this.profilePhotoPath = profilePhotoPath;
     }
 
     @PrePersist
