@@ -142,8 +142,6 @@ document.addEventListener('DOMContentLoaded', async function () {
         window.location.href = 'reservations.html';
       } else if (searchText.includes('hatırlat')) {
         window.location.href = 'reminders.html';
-      } else if (searchText.includes('favori')) {
-        window.location.href = 'favorites.html';
       } else if (searchText.includes('ayar')) {
         window.location.href = 'settings.html';
       } else {
