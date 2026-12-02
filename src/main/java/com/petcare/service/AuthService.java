@@ -270,6 +270,63 @@ public class AuthService {
         return user;
     }
 
+    // Kullanıcının mevcut şifresini doğrulayarak şifresini değiştirir.
+    @Transactional
+    public void changePassword(
+            Long userId,
+            String currentPassword,
+            String newPassword
+    ) {
+
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException(
+                    "Geçersiz kullanıcı bilgisi."
+            );
+        }
+
+        if (currentPassword == null || currentPassword.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Mevcut şifre boş bırakılamaz."
+            );
+        }
+
+        if (newPassword == null || newPassword.isBlank()
+                || newPassword.length() < 8
+                || newPassword.length() > 128) {
+
+            throw new IllegalArgumentException(
+                    "Yeni şifre 8-128 karakter arasında olmalıdır."
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Kullanıcı bulunamadı."
+                ));
+
+        if (!passwordHash.verify(
+                currentPassword.toCharArray(),
+                user.getPasswordHash()
+        )) {
+            throw new IllegalArgumentException(
+                    "Mevcut şifre hatalı."
+            );
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            throw new IllegalArgumentException(
+                    "Yeni şifre mevcut şifreden farklı olmalıdır."
+            );
+        }
+
+        String newPasswordHash =
+                passwordHash.generate(newPassword.toCharArray());
+
+        user.setPasswordHash(newPasswordHash);
+
+        userRepository.update(user);
+    }
+
     // Kullanıcıyı ID üzerinden bulur.
     public Optional<User> currentUser(Long userId) {
         if (userId == null) {

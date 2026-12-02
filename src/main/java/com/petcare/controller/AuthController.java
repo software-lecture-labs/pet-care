@@ -17,6 +17,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.PUT;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -217,6 +218,109 @@ public class AuthController {
     ) {
     }
 
+    @PUT
+    @Path("/change-password")
+    public Response changePassword(
+            @Valid @NotNull ChangePasswordRequest passwordRequest,
+            @HeaderParam("X-CSRF-Token") String csrfToken,
+            @Context HttpServletRequest request
+    ) {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null
+                || !(session.getAttribute("userId") instanceof Long userId)) {
+
+            return Response.status(401)
+                    .entity(Map.of("message", "Lütfen giriş yapın."))
+                    .build();
+        }
+
+        Object token = session.getAttribute("csrfToken");
+
+        if (!(token instanceof String sessionToken)
+                || csrfToken == null
+                || !MessageDigest.isEqual(
+                sessionToken.getBytes(StandardCharsets.UTF_8),
+                csrfToken.getBytes(StandardCharsets.UTF_8)
+        )) {
+
+            return Response.status(403)
+                    .entity(Map.of("message", "Geçersiz CSRF token."))
+                    .build();
+        }
+
+        if (passwordRequest == null
+                || passwordRequest.currentPassword() == null
+                || passwordRequest.currentPassword().isBlank()
+                || passwordRequest.currentPassword().length() > 128
+                || passwordRequest.newPassword() == null
+                || passwordRequest.newPassword().isBlank()
+                || passwordRequest.newPassword().length() < 8
+                || passwordRequest.newPassword().length() > 128) {
+
+            return Response.status(400)
+                    .entity(Map.of("message", "Şifre bilgileri geçersiz."))
+                    .build();
+        }
+
+        if (passwordRequest.currentPassword()
+                .equals(passwordRequest.newPassword())) {
+
+            return Response.status(400)
+                    .entity(Map.of(
+                            "message",
+                            "Yeni şifre mevcut şifreden farklı olmalıdır."
+                    ))
+                    .build();
+        }
+
+        var currentUser = authService.currentUser(userId);
+
+        if (currentUser.isEmpty()) {
+            session.invalidate();
+
+            return Response.status(401)
+                    .entity(Map.of("message", "Kullanıcı bulunamadı."))
+                    .build();
+        }
+
+        String email = currentUser.get().getEmail();
+
+        if (loginAttemptService.isBlocked(email)) {
+            return Response.status(429)
+                    .entity(Map.of(
+                            "message",
+                            "Çok fazla başarısız deneme. Daha sonra tekrar deneyin."
+                    ))
+                    .build();
+        }
+
+        try {
+
+            authService.changePassword(
+                    userId,
+                    passwordRequest.currentPassword(),
+                    passwordRequest.newPassword()
+            );
+
+        } catch (IllegalArgumentException exception) {
+
+            loginAttemptService.recordFailedAttempt(email);
+
+            return Response.status(403)
+                    .entity(Map.of("message", exception.getMessage()))
+                    .build();
+        }
+
+        session.invalidate();
+
+        return Response.ok(Map.of(
+                "message",
+                "Şifreniz başarıyla değiştirildi. Lütfen tekrar giriş yapın."
+        )).build();
+    }
+
     // Kullanıcının hesabını güvenli şekilde siler.
     @POST
     @Path("/delete-account")
@@ -329,6 +433,18 @@ public class AuthController {
         return java.util.Base64.getUrlEncoder()
                 .withoutPadding()
                 .encodeToString(csrfBytes);
+    }
+    public record ChangePasswordRequest(
+
+            @NotBlank
+            @Size(max = 128)
+            String currentPassword,
+
+            @NotBlank
+            @Size(min = 8, max = 128)
+            String newPassword
+
+    ) {
     }
 
 }
