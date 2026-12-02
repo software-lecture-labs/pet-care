@@ -38,6 +38,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let availablePets = [];
     let reminders = [];
+    let appointmentReminders = [];
+    let appointmentLoadFailed = false;
     let vaccinationReviews = [];
     let vaccinationReviewLoadFailed = false;
     let activeFilter = "all";
@@ -273,7 +275,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function renderSummary() {
 
-        const pending = reminders.filter(
+        const allReminders = getAllReminders();
+        const pending = allReminders.filter(
             reminder => reminder.status === "pending"
         );
 
@@ -294,7 +297,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         document.getElementById(
             "completedCount"
-        ).textContent = reminders.filter(
+        ).textContent = allReminders.filter(
             reminder => reminder.status === "completed"
         ).length;
     }
@@ -421,7 +424,30 @@ document.addEventListener("DOMContentLoaded", async () => {
         `;
         item.prepend(createPetAvatar(pet));
 
-        item.appendChild(createReminderMenu(reminder));
+        if (reminder.source === "appointment") {
+
+            const appointmentActions = document.createElement("div");
+
+            appointmentActions.className =
+                "automatic-reminder-actions";
+
+            appointmentActions.innerHTML = `
+        <span class="automatic-reminder-label">
+            Otomatik
+        </span>
+
+        <a href="appointments.html"
+           class="automatic-reminder-link">
+            Randevulara Git →
+        </a>
+    `;
+
+            item.appendChild(appointmentActions);
+
+        } else {
+
+            item.appendChild(createReminderMenu(reminder));
+        }
 
         return item;
     }
@@ -431,10 +457,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     ========================================== */
 
     function renderReminders() {
+        const appointmentWarning = document.getElementById(
+            "appointmentLoadWarning"
+        );
+
+        appointmentWarning.hidden =
+            !appointmentLoadFailed
+            || (
+                activeFilter !== "all"
+                && activeFilter !== "appointment"
+            );
 
         upcomingList.replaceChildren();
         completedList.replaceChildren();
-        const filteredReminders = reminders.filter(reminder =>
+        const filteredReminders = getAllReminders().filter(reminder =>
             activeFilter === "all" ||
             reminder.type === activeFilter
         );
@@ -449,12 +485,21 @@ document.addEventListener("DOMContentLoaded", async () => {
             );
 
         const completed = filteredReminders
-            .filter(item => item.status === "completed")
-            .sort((a, b) =>
-                (b.completedAt || "").localeCompare(
-                    a.completedAt || ""
-                )
-            );
+            .filter(reminder => reminder.status === "completed")
+            .sort((a, b) => {
+
+                const dateA = new Date(
+                    a.completedAt
+                    || `${a.reminderDate}T${a.reminderTime || "00:00"}`
+                );
+
+                const dateB = new Date(
+                    b.completedAt
+                    || `${b.reminderDate}T${b.reminderTime || "00:00"}`
+                );
+
+                return dateB.getTime() - dateA.getTime();
+            });
 
         if (!pending.length) {
 
@@ -509,6 +554,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
 
             await loadPets();
+            await loadAppointmentReminders();
             await loadReminders();
             await loadVaccinationReviews();
 
@@ -888,9 +934,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     function getCalendarReminders() {
 
-        return reminders.filter(reminder =>
-            activeFilter === "all" ||
-            reminder.type === activeFilter
+        return getAllReminders().filter(
+            reminder =>
+                activeFilter === "all"
+                || reminder.type === activeFilter
         );
     }
 
@@ -1281,6 +1328,89 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             list.appendChild(card);
         });
+    }
+    async function loadAppointmentReminders() {
+
+        appointmentReminders = [];
+        appointmentLoadFailed = false;
+
+        try {
+
+            const response = await fetch("api/appointments", {
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Randevular yüklenemedi.");
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Geçersiz randevu verisi.");
+            }
+
+            appointmentReminders = data
+                .filter(appointment =>
+                    appointment.status === "scheduled"
+                    || appointment.status === "completed"
+                )
+                .map(appointment => {
+
+                    const date = new Date(appointment.startTime);
+
+                    if (
+                        !appointment.startTime
+                        || Number.isNaN(date.getTime())
+                    ) {
+                        appointmentLoadFailed = true;
+                        return null;
+                    }
+
+                    const reminderTime =
+                        String(date.getHours()).padStart(2, "0")
+                        + ":"
+                        + String(date.getMinutes()).padStart(2, "0");
+
+                    const description = [
+                        appointment.vetName,
+                        appointment.clinicName
+                    ]
+                        .filter(Boolean)
+                        .join(" • ");
+
+                    return {
+                        id: `appointment-${appointment.id}`,
+                        appointmentId: appointment.id,
+                        petId: appointment.petId,
+                        title: appointment.reason || "Veteriner Randevusu",
+                        type: "appointment",
+                        reminderDate: getLocalDate(date),
+                        reminderTime: reminderTime,
+                        description: description,
+                        status: appointment.status === "completed"
+                            ? "completed"
+                            : "pending",
+                        source: "appointment"
+                    };
+                })
+                .filter(Boolean);
+
+        } catch (error) {
+
+            appointmentLoadFailed = true;
+
+            console.error(
+                "Otomatik randevu hatırlatıcıları yüklenemedi:",
+                error
+            );
+        }
+    }
+    function getAllReminders() {
+        return [
+            ...reminders,
+            ...appointmentReminders
+        ];
     }
 
     await initialize();
