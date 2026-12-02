@@ -9,6 +9,8 @@ import com.petcare.storage.PetPhotoStorage;
 import jakarta.annotation.Resource;
 import jakarta.transaction.Status;
 import jakarta.transaction.TransactionSynchronizationRegistry;
+import java.util.Locale;
+import jakarta.persistence.PersistenceException;
 
 import java.util.List;
 
@@ -325,6 +327,88 @@ public class AuthService {
         user.setPasswordHash(newPasswordHash);
 
         userRepository.update(user);
+    }
+
+    // Mevcut şifreyi doğrulayarak e-posta adresini günceller.
+    @Transactional
+    public void changeEmail(
+            Long userId,
+            String currentPassword,
+            String newEmail
+    ) {
+
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException(
+                    "Geçersiz kullanıcı bilgisi."
+            );
+        }
+
+        if (currentPassword == null
+                || currentPassword.isBlank()
+                || currentPassword.length() > 128) {
+            throw new IllegalArgumentException(
+                    "Mevcut şifre geçersiz."
+            );
+        }
+
+        if (newEmail == null || newEmail.isBlank()) {
+            throw new IllegalArgumentException(
+                    "E-posta adresi boş bırakılamaz."
+            );
+        }
+
+        newEmail = newEmail.trim().toLowerCase(Locale.ROOT);
+
+        if (newEmail.length() > 254
+                || !newEmail.matches(
+                "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        )) {
+            throw new IllegalArgumentException(
+                    "Geçerli bir e-posta adresi girin."
+            );
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Kullanıcı bulunamadı."
+                ));
+
+        if (!passwordHash.verify(
+                currentPassword.toCharArray(),
+                user.getPasswordHash()
+        )) {
+            throw new IllegalArgumentException(
+                    "Mevcut şifre hatalı."
+            );
+        }
+
+        if (user.getEmail().equals(newEmail)) {
+            throw new IllegalArgumentException(
+                    "Yeni e-posta mevcut e-postadan farklı olmalıdır."
+            );
+        }
+
+        if (userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException(
+                    "Bu e-posta adresi zaten kullanılıyor."
+            );
+        }
+
+        user.setEmail(newEmail);
+
+        try {
+            userRepository.update(user);
+
+        } catch (PersistenceException exception) {
+
+            if (isUniqueEmailViolation(exception)) {
+                throw new IllegalArgumentException(
+                        "Bu e-posta adresi zaten kullanılıyor."
+                );
+            }
+
+            throw exception;
+        }
     }
 
     // Kullanıcıyı ID üzerinden bulur.

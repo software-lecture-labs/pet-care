@@ -321,6 +321,106 @@ public class AuthController {
         )).build();
     }
 
+    @PUT
+    @Path("/change-email")
+    public Response changeEmail(
+            @Valid @NotNull ChangeEmailRequest emailRequest,
+            @HeaderParam("X-CSRF-Token") String csrfToken,
+            @Context HttpServletRequest request
+    ) {
+
+        HttpSession session = request.getSession(false);
+
+        if (session == null
+                || !(session.getAttribute("userId") instanceof Long userId)) {
+
+            return Response.status(401)
+                    .entity(Map.of("message", "Lütfen giriş yapın."))
+                    .build();
+        }
+
+        Object token = session.getAttribute("csrfToken");
+
+        if (!(token instanceof String sessionToken)
+                || csrfToken == null
+                || !MessageDigest.isEqual(
+                sessionToken.getBytes(StandardCharsets.UTF_8),
+                csrfToken.getBytes(StandardCharsets.UTF_8)
+        )) {
+
+            return Response.status(403)
+                    .entity(Map.of("message", "Geçersiz CSRF token."))
+                    .build();
+        }
+
+        if (emailRequest == null
+                || emailRequest.currentPassword() == null
+                || emailRequest.currentPassword().isBlank()
+                || emailRequest.currentPassword().length() > 128
+                || emailRequest.newEmail() == null
+                || emailRequest.newEmail().isBlank()
+                || emailRequest.newEmail().length() > 254) {
+
+            return Response.status(400)
+                    .entity(Map.of("message", "E-posta bilgileri geçersiz."))
+                    .build();
+        }
+
+        var currentUser = authService.currentUser(userId);
+
+        if (currentUser.isEmpty()) {
+
+            session.invalidate();
+
+            return Response.status(401)
+                    .entity(Map.of("message", "Kullanıcı bulunamadı."))
+                    .build();
+        }
+
+        String currentEmail = currentUser.get().getEmail();
+
+        if (loginAttemptService.isBlocked(currentEmail)) {
+
+            return Response.status(429)
+                    .entity(Map.of(
+                            "message",
+                            "Çok fazla başarısız deneme. Daha sonra tekrar deneyin."
+                    ))
+                    .build();
+        }
+
+        try {
+
+            authService.changeEmail(
+                    userId,
+                    emailRequest.currentPassword(),
+                    emailRequest.newEmail()
+            );
+
+        } catch (IllegalArgumentException exception) {
+
+            if ("Mevcut şifre hatalı.".equals(exception.getMessage())) {
+
+                loginAttemptService.recordFailedAttempt(currentEmail);
+
+                return Response.status(403)
+                        .entity(Map.of("message", exception.getMessage()))
+                        .build();
+            }
+
+            return Response.status(400)
+                    .entity(Map.of("message", exception.getMessage()))
+                    .build();
+        }
+
+        session.invalidate();
+
+        return Response.ok(Map.of(
+                "message",
+                "E-posta adresiniz başarıyla değiştirildi. Lütfen tekrar giriş yapın."
+        )).build();
+    }
+
     // Kullanıcının hesabını güvenli şekilde siler.
     @POST
     @Path("/delete-account")
@@ -443,6 +543,20 @@ public class AuthController {
             @NotBlank
             @Size(min = 8, max = 128)
             String newPassword
+
+    ) {
+    }
+
+    public record ChangeEmailRequest(
+
+            @NotBlank
+            @Size(max = 128)
+            String currentPassword,
+
+            @NotBlank
+            @Email
+            @Size(max = 254)
+            String newEmail
 
     ) {
     }
