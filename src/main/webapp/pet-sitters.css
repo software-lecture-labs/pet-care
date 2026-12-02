@@ -85,3 +85,16 @@
 @media(max-width:1150px) { .sitter-filter-fields { grid-template-columns: repeat(2,minmax(0,1fr)); } .sitter-content-grid { grid-template-columns: 1fr; } .sitter-side { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:700px) { .sitter-hero { padding: 19px; } .sitter-hero img { display: none; } .sitter-side { grid-template-columns: 1fr; } .sitter-panel { padding: 13px; } .sitter-tabs button { font-size: 12px; padding: 10px 8px; } .sitter-card { gap: 10px; } .sitter-avatar { width: 48px; height: 55px; flex-basis: 48px; font-size: 18px; } }
 @media(max-width:390px) { .sitter-form-grid, .sitter-filter-fields { grid-template-columns: 1fr; } .sitter-dialog { padding: 15px; } }
+/* Pet Sitter banner görselleri */
+.sitter-hero > .sitter-hero-art {
+    flex: 0 0 260px;
+    width: 260px;
+    height: 180px;
+    margin-right: 28px;
+}
+
+@media (max-width: 850px) {
+    .sitter-hero > .sitter-hero-art {
+        display: none;
+    }
+}
