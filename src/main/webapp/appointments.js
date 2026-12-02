@@ -3,8 +3,8 @@
 // ============================================================
 // Bu dosya mevcut appointments.html / appointments.css ile calisir.
 // GET  api/pets                         (pets-page branch'i)
-// GET  api/veterinarians
-// GET  api/veterinarians/{id}/availability
+// GET  api/clinics
+// GET  api/appointments/booked-times
 // GET  api/appointments
 // POST api/appointments
 // PUT  api/appointments/{id}/cancel
@@ -38,13 +38,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const cancelRequest = $("appt-cancel-request");
     const rescheduleButton = $("appt-reschedule");
 
-    const today = startOfDay(new Date());
+    const today = keyToDate(istanbulDateKey(new Date()));
     const todayKey = dateKey(today);
     const latestAllowedDate = dateKey(addDays(today, 60));
     let viewedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     let selectedDay = todayKey;
     let selectedFilter = "all";
-    let selectedSlot = null; // vet_availability.id
+    let selectedSlot = null; // HH:mm
     let detailsAppointmentId = null;
     let toastTimeout = null;
     let slotsRequestId = 0;
@@ -63,6 +63,7 @@ document.addEventListener("DOMContentLoaded", function () {
     async function apiRequest(path, options = {}) {
         const response = await fetch(`${API_BASE}/${path}`, {
             credentials: "same-origin",
+            cache: "no-store",
             ...options,
             headers: {
                 Accept: "application/json",
@@ -90,6 +91,13 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // -------------------- YARDIMCILAR --------------------
+    function istanbulDateKey(value) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit"
+        }).formatToParts(value);
+        const part = type => parts.find(item => item.type === type).value;
+        return `${part("year")}-${part("month")}-${part("day")}`;
+    }
     function startOfDay(value) {
         return new Date(value.getFullYear(), value.getMonth(), value.getDate());
     }
@@ -137,10 +145,9 @@ document.addEventListener("DOMContentLoaded", function () {
         };
     }
     function vetInfo(item) {
-        const vet = vetById(item.veterinarianId);
         return {
-            name: item.vetName || vet?.name || "Veteriner bilgisi bekleniyor",
-            clinic: item.clinicName || vet?.clinic || "Veteriner kliniği"
+            name: item.vetName || "Veteriner bilgisi bekleniyor",
+            clinic: item.clinicName || "Veteriner kliniği"
         };
     }
     function statusHtml(status) {
@@ -171,9 +178,9 @@ document.addEventListener("DOMContentLoaded", function () {
             vetName: raw.vetName || "",
             clinicName: raw.clinicName || "",
             startTime: validDate ? startTime : null,
-            date: validDate ? dateKey(parsed) : null,
+            date: validDate ? istanbulDateKey(parsed) : null,
             time: validDate ? new Intl.DateTimeFormat("tr-TR", {
-                hour: "2-digit", minute: "2-digit", hour12: false
+                hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Europe/Istanbul"
             }).format(parsed) : "--:--",
             reason: raw.reason || "Belirtilmemiş",
             status: raw.status || "scheduled",
@@ -226,13 +233,10 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     async function loadVets() {
         try {
-            const data = await apiRequest("veterinarians");
+            const data = await apiRequest("clinics");
             if (!Array.isArray(data)) throw new Error("Veteriner listesi beklenen biçimde değil.");
-            vets = data.map((item) => ({
-                id: String(item.id),
-                name: item.fullName,
-                clinic: item.clinicName || "Klinik belirtilmemiş",
-                specialty: item.specialty || ""
+            vets = data.filter(item => !item.isDemo).map(item => ({
+                id: String(item.id), name: item.name, clinic: item.district || ""
             }));
             setSelectOptions(vetSelect, vets.length ? "Veteriner seçiniz" : "Kayıtlı veteriner bulunamadı", vets,
                 (vet) => `${vet.name} — ${vet.clinic}`);
@@ -434,25 +438,20 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         slotList.innerHTML = '<div class="appt-slot-empty">Müsait saatler yükleniyor...</div>';
         try {
-            const data = await apiRequest(`veterinarians/${encodeURIComponent(vetId)}/availability`);
+            const data = await apiRequest(`appointments/booked-times?clinicId=${encodeURIComponent(vetId)}&date=${encodeURIComponent(key)}`);
             if (requestId !== slotsRequestId) return;
             if (!Array.isArray(data)) throw new Error("Müsait saatler beklenen biçimde değil.");
-            availableSlots = data.filter((slot) => {
-                const start = new Date(slot.startTime);
-                return !Number.isNaN(start.getTime()) && dateKey(start) === key && start.getTime() > Date.now();
-            }).map((slot) => ({
-                id: String(slot.id),
-                time: new Intl.DateTimeFormat("tr-TR", {
-                    hour: "2-digit", minute: "2-digit", hour12: false
-                }).format(new Date(slot.startTime))
-            }));
-            if (!availableSlots.length) {
-                slotList.innerHTML = '<div class="appt-slot-empty">Bu tarih için müsait saat bulunmuyor.</div>';
-                return;
+            const booked = new Set(data);
+            const slots = [];
+            for (let minutes = 9 * 60; minutes <= 21 * 60; minutes += 30) {
+                const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+                const past = new Date(`${key}T${time}:00+03:00`).getTime() <= Date.now();
+                slots.push({id: time, time, disabled: past || booked.has(time), label: booked.has(time) ? "Dolu" : past ? "Geçmiş saat" : "Müsait"});
             }
-            slotList.innerHTML = availableSlots.map((slot) =>
-                `<button type="button" class="appt-slot" data-slot="${escapeHtml(slot.id)}"
-                    aria-pressed="false">${escapeHtml(slot.time)}</button>`
+            availableSlots = slots.filter(slot => !slot.disabled);
+            slotList.innerHTML = slots.map(slot =>
+                `<button type="button" class="appt-slot" data-slot="${slot.id}" ${slot.disabled ? "disabled" : ""}
+                    aria-pressed="false" title="${slot.label}" aria-label="${slot.time} ${slot.label}">${slot.time}</button>`
             ).join("");
         } catch (error) {
             if (requestId !== slotsRequestId) return;
@@ -502,7 +501,9 @@ document.addEventListener("DOMContentLoaded", function () {
                 method: "POST",
                 body: JSON.stringify({
                     petId: Number(petId),
-                    availabilityId: Number(selectedSlot),
+                    clinicId: Number(vetId),
+                    date,
+                    time: selectedSlot,
                     reason,
                     notes: notesInput.value.trim()
                 })

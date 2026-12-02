@@ -11,6 +11,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
 import java.util.List;
+import java.time.*;
+import java.time.format.DateTimeParseException;
 
 @ApplicationScoped
 public class AppointmentService {
@@ -115,6 +117,67 @@ public class AppointmentService {
         // Veritabanı kısıtlarını hemen kontrol et
         appointmentRepository.flush();
 
+        return appointment;
+    }
+
+    private static final ZoneId ISTANBUL = ZoneId.of("Europe/Istanbul");
+
+    private LocalDate validateClinicDate(Long clinicId, String date) {
+        if (clinicId == null || !appointmentRepository.isClinicBookable(clinicId)) {
+            throw new IllegalArgumentException("Geçerli bir veteriner kliniği seçilmelidir.");
+        }
+        LocalDate day;
+        try {
+            day = LocalDate.parse(date == null ? "" : date);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Geçerli bir tarih seçilmelidir.");
+        }
+        LocalDate today = LocalDate.now(ISTANBUL);
+        if (day.isBefore(today) || day.isAfter(today.plusDays(60))) {
+            throw new IllegalArgumentException("Bugünden itibaren 60 gün içinde bir tarih seçilmelidir.");
+        }
+        return day;
+    }
+
+    public List<String> getBookedClinicTimes(Long clinicId, String date) {
+        LocalDate day = validateClinicDate(clinicId, date);
+        return appointmentRepository.findBookedClinicTimes(clinicId, day.toString());
+    }
+
+    @Transactional
+    public Appointment createClinicAppointment(Long userId, Long petId, Long clinicId,
+                                               String date, String time, String reason, String notes) {
+        if (userId == null) throw new SecurityException("Oturum bulunamadı.");
+        if (petId == null || !appointmentRepository.isPetOwnedByUser(petId, userId)) {
+            throw new IllegalArgumentException("Seçilen hayvan size ait değil veya bulunamadı.");
+        }
+        if (reason == null || reason.isBlank() || reason.length() > 255) {
+            throw new IllegalArgumentException("Geçerli bir randevu nedeni seçilmelidir.");
+        }
+        if (notes != null && notes.length() > 1000) {
+            throw new IllegalArgumentException("Randevu notu en fazla 1000 karakter olabilir.");
+        }
+        LocalDate day = validateClinicDate(clinicId, date);
+        if (time == null || !time.matches("(?:09|1[0-9]|20):(?:00|30)|21:00")) {
+            throw new IllegalArgumentException("09:00–21:00 arasında 30 dakikalık bir saat seçilmelidir.");
+        }
+        OffsetDateTime planned = day.atTime(LocalTime.parse(time)).atZone(ISTANBUL).toOffsetDateTime();
+        if (!planned.isAfter(OffsetDateTime.now(ISTANBUL))) {
+            throw new IllegalArgumentException("Geçmiş bir saate randevu alınamaz.");
+        }
+        if (appointmentRepository.findBookedClinicTimes(clinicId, day.toString()).contains(time)) {
+            throw new AppointmentSlotConflictException("Bu randevu saati dolu.");
+        }
+        Appointment appointment = new Appointment();
+        appointment.setUserId(userId);
+        appointment.setPetId(petId);
+        appointment.setClinicId(clinicId);
+        appointment.setPlannedAt(planned);
+        appointment.setReason(reason);
+        appointment.setNotes(notes);
+        appointment.setStatus("scheduled");
+        appointmentRepository.save(appointment);
+        appointmentRepository.flush();
         return appointment;
     }
 
