@@ -8,7 +8,6 @@ const sidebarItems = [
   { href: 'pet-sitters.html', label: '👤 Evcil Hayvan Bakıcısı' },
   { href: 'reservations.html', label: '🔖 Rezervasyonlarım' },
   { href: 'reminders.html', label: '🔔 Hatırlatıcılar' },
-  { href: 'favorites.html', label: '❤️ Favoriler' },
   { href: 'settings.html', label: '⚙️ Ayarlar' },
 ];
 
