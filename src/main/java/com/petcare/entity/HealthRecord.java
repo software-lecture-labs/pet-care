@@ -20,6 +20,15 @@ public class HealthRecord {
     @Column(name = "type", nullable = false, length = 30)
     private String type;
 
+    @Column(name = "vaccine_type", length = 50)
+    private String vaccineType;
+
+    @Column(name = "vaccine_product", length = 150)
+    private String vaccineProduct;
+
+    @Column(name = "vaccine_dose", length = 30)
+    private String vaccineDose;
+
     @Column(name = "title", nullable = false, length = 150)
     private String title;
 
@@ -57,6 +66,30 @@ public class HealthRecord {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getVaccineType() {
+        return vaccineType;
+    }
+
+    public void setVaccineType(String vaccineType) {
+        this.vaccineType = vaccineType;
+    }
+
+    public String getVaccineProduct() {
+        return vaccineProduct;
+    }
+
+    public void setVaccineProduct(String vaccineProduct) {
+        this.vaccineProduct = vaccineProduct;
+    }
+
+    public String getVaccineDose() {
+        return vaccineDose;
+    }
+
+    public void setVaccineDose(String vaccineDose) {
+        this.vaccineDose = vaccineDose;
     }
 
     public String getTitle() {

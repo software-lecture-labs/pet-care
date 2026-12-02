@@ -50,6 +50,9 @@ public class HealthRecordController {
             Long id,
             Long petId,
             String type,
+            String vaccineType,
+            String vaccineProduct,
+            String vaccineDose,
             String title,
             String description,
             String clinic,
@@ -60,6 +63,9 @@ public class HealthRecordController {
                     record.getId(),
                     record.getPet().getId(),
                     record.getType(),
+                    record.getVaccineType(),
+                    record.getVaccineProduct(),
+                    record.getVaccineDose(),
                     record.getTitle(),
                     record.getDescription(),
                     record.getClinic(),
@@ -72,6 +78,9 @@ public class HealthRecordController {
     public record HealthRecordRequest(
             Long petId,
             String type,
+            String vaccineType,
+            String vaccineProduct,
+            String vaccineDose,
             String title,
             String description,
             String clinic,
@@ -83,6 +92,9 @@ public class HealthRecordController {
         HealthRecord record = new HealthRecord();
 
         record.setType(request.type());
+        record.setVaccineType(request.vaccineType());
+        record.setVaccineProduct(request.vaccineProduct());
+        record.setVaccineDose(request.vaccineDose());
         record.setTitle(request.title());
         record.setDescription(request.description());
         record.setClinic(request.clinic());

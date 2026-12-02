@@ -230,6 +230,53 @@
               required>
     </div>
 
+    <div id="health-vaccine-type-group"
+         class="health-form-group"
+         hidden>
+
+      <label for="health-form-vaccine-type">
+        Aşı Türü *
+      </label>
+
+      <select id="health-form-vaccine-type" name="vaccineType">
+        <option value="">Aşı türü seçiniz</option>
+        <option value="core-combination">Karma Aşı</option>
+        <option value="rabies">Kuduz Aşısı</option>
+        <option value="other">Diğer Aşı</option>
+      </select>
+    </div>
+
+    <div id="health-vaccine-product-group"
+         class="health-form-group"
+         hidden>
+
+      <label for="health-form-vaccine-product">
+        Aşı Ürünü / Marka
+        <span>(İsteğe bağlı)</span>
+      </label>
+
+      <input
+              type="text"
+              id="health-form-vaccine-product"
+              name="vaccineProduct"
+              maxlength="150"
+              placeholder="Veterinerin uyguladığı ürünün adı">
+    </div>
+
+    <div id="health-vaccine-dose-group" class="health-form-group" hidden>
+      <label for="health-form-vaccine-dose">
+        Aşı Dozu (İsteğe bağlı)
+      </label>
+
+      <select id="health-form-vaccine-dose" name="vaccineDose">
+        <option value="">Doz bilgisi bilinmiyor</option>
+        <option value="initial">İlk Doz</option>
+        <option value="series">Devam Dozu</option>
+        <option value="booster">Hatırlatma Dozu</option>
+      </select>
+    </div>
+
+
     <div class="health-form-group">
       <label for="health-form-clinic">Veteriner / Klinik</label>
       <input

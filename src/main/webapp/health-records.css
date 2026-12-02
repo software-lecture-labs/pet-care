@@ -710,3 +710,9 @@
 .health-pet-emoji[hidden] {
     display: none;
 }
+
+#health-vaccine-type-group[hidden],
+#health-vaccine-product-group[hidden],
+#health-vaccine-dose-group[hidden] {
+    display: none;
+}

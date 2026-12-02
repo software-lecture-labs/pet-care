@@ -35,6 +35,22 @@ public class HealthRecordRepository {
                 .getResultList();
     }
 
+    // Belirli bir hayvanın yalnızca aşı türündeki sağlık kayıtlarını getirir.
+    public List<HealthRecord> findVaccinationsByPetId(Long petId) {
+        return entityManager
+                .createQuery(
+                        "SELECT h FROM HealthRecord h " +
+                                "WHERE h.pet.id = :petId " +
+                                "AND h.type = :type " +
+                                "ORDER BY h.recordDate DESC, h.id DESC",
+                        HealthRecord.class
+                )
+                .setParameter("petId", petId)
+                .setParameter("type", "vaccination")
+                .getResultList();
+    }
+
+
     // Sağlık kaydını ID bilgisine göre bulur.
     public Optional<HealthRecord> findById(Long id) {
         return Optional.ofNullable(
