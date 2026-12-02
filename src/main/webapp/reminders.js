@@ -38,6 +38,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     let availablePets = [];
     let reminders = [];
+    let vaccinationReviews = [];
+    let vaccinationReviewLoadFailed = false;
     let activeFilter = "all";
     let calendarDate = new Date();
     let selectedDate = getLocalDate();
@@ -508,6 +510,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             await loadPets();
             await loadReminders();
+            await loadVaccinationReviews();
 
             addButton.disabled = availablePets.length === 0;
 
@@ -867,6 +870,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             renderReminders();
             renderCalendar();
+            renderVaccinationReviews();
         });
     });
     /* ==========================================
@@ -1141,6 +1145,143 @@ document.addEventListener("DOMContentLoaded", async () => {
         .addEventListener("click", () => {
             changeCalendarMonth(1);
         });
+    async function loadVaccinationReviews() {
+
+        const results = await Promise.allSettled(
+            availablePets.map(async pet => {
+
+                const response = await fetch(
+                    `api/vaccinations/schedule?petId=${encodeURIComponent(pet.id)}`,
+                    {
+                        credentials: "same-origin"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `${pet.name} için aşı bilgileri alınamadı.`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data)) {
+                    throw new Error("Geçersiz aşı verisi.");
+                }
+
+                return data.filter(
+                    item => item.veterinarianReviewRequired === true
+                );
+            })
+        );
+
+        vaccinationReviews = results
+            .filter(result => result.status === "fulfilled")
+            .flatMap(result => result.value);
+
+        results
+            .filter(result => result.status === "rejected")
+            .forEach(result => console.error(result.reason));
+
+        vaccinationReviewLoadFailed = results.some(
+            result => result.status === "rejected"
+        );
+
+        renderVaccinationReviews();
+    }
+    function renderVaccinationReviews() {
+
+        const panel = document.getElementById(
+            "vaccinationReviewPanel"
+        );
+
+        const list = document.getElementById(
+            "vaccinationReviewList"
+        );
+
+        const count = document.getElementById(
+            "vaccinationReviewCount"
+        );
+
+        list.replaceChildren();
+
+        count.textContent = vaccinationReviews.length;
+
+        const filterMatches =
+            activeFilter === "all"
+            || activeFilter === "vaccination";
+
+        panel.hidden =
+            !filterMatches ||
+            (
+                vaccinationReviews.length === 0
+                && !vaccinationReviewLoadFailed
+            );
+
+        if (vaccinationReviewLoadFailed) {
+
+            const warning = document.createElement("p");
+
+            warning.className = "vaccination-review-warning";
+
+            warning.textContent =
+                "Bazı aşı değerlendirmeleri yüklenemedi.";
+
+            list.appendChild(warning);
+        }
+
+        vaccinationReviews.forEach(review => {
+
+            const pet = availablePets.find(
+                item => String(item.id) === String(review.petId)
+            );
+
+            const card = document.createElement("article");
+
+            card.className = "vaccination-review-item";
+
+            card.innerHTML = `
+            <div class="vaccination-review-header">
+
+                <div class="vaccination-review-info">
+                    <h3>
+                        ${escapeHtml(review.vaccineName || "Aşı")}
+                    </h3>
+
+                    <p>
+                        ${escapeHtml(review.petName || "Evcil hayvan")}
+                        • Otomatik uyarı
+                    </p>
+                </div>
+
+            </div>
+
+            <p class="vaccination-review-warning">
+                ⚠ Veteriner değerlendirmesi gerekli
+            </p>
+
+            <p class="vaccination-review-description">
+                ${escapeHtml(
+                review.explanation
+                || "Sonraki aşı tarihi henüz belirlenmedi."
+            )}
+            </p>
+
+            <a href="vaccinations.html"
+               class="vaccination-review-link">
+                Aşı Takibine Git →
+            </a>
+        `;
+
+            const header = card.querySelector(
+                ".vaccination-review-header"
+            );
+
+            header.prepend(createPetAvatar(pet));
+
+            list.appendChild(card);
+        });
+    }
 
     await initialize();
 

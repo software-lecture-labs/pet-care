@@ -964,3 +964,69 @@
         flex: 1;
     }
 }
+
+/* ========================================
+   OTOMATİK AŞI DEĞERLENDİRMELERİ
+======================================== */
+
+#vaccinationReviewPanel[hidden] {
+    display: none;
+}
+
+.vaccination-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vaccination-review-item {
+    padding: 16px;
+    border: 1px solid #eee5f6;
+    border-radius: 14px;
+    background: #faf7fd;
+}
+
+.vaccination-review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vaccination-review-header h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #51435f;
+}
+
+.vaccination-review-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #91869f;
+}
+
+.vaccination-review-warning {
+    margin: 14px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b48645;
+}
+
+.vaccination-review-description {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #91869f;
+    overflow-wrap: anywhere;
+}
+
+.vaccination-review-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9270cc;
+    text-decoration: none;
+}
+
+.vaccination-review-link:hover {
+    text-decoration: underline;
+}
