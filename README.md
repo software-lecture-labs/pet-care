@@ -23,6 +23,15 @@ Proje, kullanıcı dostu bir arayüz ve güvenli bir altyapı hedeflenerek geli�
 - Pet Sitter
 - Manuel ve otomatik hatırlatıcı yönetimi
 - Kategori bazlı filtreleme ve interaktif hatırlatıcı takvimi
+- Veteriner randevuları ve Pet Sitter taleplerinin ortak rezervasyon sayfasında görüntülenmesi
+- Kullanıcı profili görüntüleme ve düzenleme
+- Profil fotoğrafı yükleme, değiştirme ve kaldırma
+- Ortak üst menüde dinamik profil fotoğrafı gösterimi
+- Kategori bazlı bildirim tercihlerinin yönetilmesi
+- Gerçek hatırlatıcı, randevu ve aşı verileriyle dinamik bildirim paneli
+- Güvenli şifre ve e-posta değiştirme
+- Hesap silme
+- Ortak toast bildirimleri ve onay pencereleri
 
 ## Kullanılan Teknolojiler
 
@@ -83,16 +92,18 @@ aşağıdaki SQL dosyalarını belirtilen sırayla çalıştırın:
 | 1 | `schema.sql` | Kullanıcı ve hayvan tablolarını oluşturur. |
 | 2 | `appointments_schema.sql` | Veteriner, müsait saat ve randevu tablolarını oluşturur. |
 | 3 | `health_records_schema.sql` | Sağlık kayıtları tablosunu oluşturur. |
-| 4 | `health_records_vaccine_details.sql` | Sağlık kayıtlarına aşı türü ve ürün bilgilerini ekler. |
-| 5 | `health_records_vaccine_dose.sql` | Sağlık kayıtlarına aşı doz bilgisini ekler. |
+| 4 | `health_records_vaccine_details.sql` | Aşı türü ve ürün bilgilerini ekler. |
+| 5 | `health_records_vaccine_dose.sql` | Aşı doz bilgisini ekler. |
 | 6 | `vaccinations_schema.sql` | Aşı takibi tablosunu oluşturur. |
 | 7 | `vaccinations_health_record_link.sql` | Aşı ve sağlık kayıtları arasındaki ilişkiyi oluşturur. |
 | 8 | `clinics_schema.sql` | Klinik tablosunu ve veteriner-klinik ilişkisini oluşturur. |
-| 9 | `appointments_seed.sql` | Örnek veterinerleri ve müsait saatleri ekler. |
-| 10 | `clinics_real_seed.sql` | Veteriner Ara sayfası için klinik kayıtlarını ekler. |
-| 11 (isteğe bağlı) | `clinics_seed.sql` | Demo klinik kaydını ekler. |
-| 12 | `pet_sitters_schema.sql` | Bakıcı profilleri ve bakım talepleri tablolarını oluşturur. |
-| 13 | `reminders_schema.sql` | Manuel hatırlatıcılar tablosunu oluşturur. |
+| 9 | `appointments_clinic_migration.sql` | Klinik bazlı randevu altyapısını oluşturur. |
+| 10 | `appointments_seed.sql` | Örnek veterinerleri ve müsait saatleri ekler. |
+| 11 | `clinics_real_seed.sql` | Veteriner klinik kayıtlarını ekler. |
+| 12 (isteğe bağlı) | `clinics_seed.sql` | Demo klinik kaydını ekler. |
+| 13 | `pet_sitters_schema.sql` | Bakıcı profilleri ve bakım talepleri tablolarını oluşturur. |
+| 14 | `reminders_schema.sql` | Manuel hatırlatıcılar tablosunu oluşturur. |
+| 15 | `settings_schema.sql` | Kullanıcı profil alanlarını ve bildirim tercihleri tablosunu oluşturur. |
 SQL dosyaları aşağıdaki dizinde bulunmaktadır:
 
 ```text
@@ -187,6 +198,81 @@ hatırlatıcı sayaçlarına dahil edilmez.
 Hatırlatıcı işlemlerinde mevcut oturum yönetimi kullanılır.
 Kullanıcılar yalnızca kendilerine ait evcil hayvanlar
 ve manuel hatırlatıcılar üzerinde işlem yapabilir.
+
+#### Ayarlar Modülü
+
+Ayarlar modülü, kullanıcıların profil bilgilerini,
+bildirim tercihlerini ve hesap güvenliğini tek bir
+sayfa üzerinden yönetmesini sağlar.
+
+##### Profil Yönetimi
+
+- Ad, soyad, telefon ve konum bilgilerinin düzenlenmesi.
+- E-posta adresi ve üyelik tarihinin görüntülenmesi.
+- Profil fotoğrafı yükleme, değiştirme ve kaldırma.
+- Profil fotoğrafının ortak üst menüde gösterilmesi.
+- Kullanıcıya ait evcil hayvanların listelenmesi.
+
+##### Bildirim Tercihleri
+
+Kullanıcılar aşağıdaki hatırlatma kategorilerini
+etkinleştirebilir veya devre dışı bırakabilir:
+
+- Aşı hatırlatmaları
+- Bakım hatırlatmaları
+- Randevu hatırlatmaları
+- İlaç hatırlatmaları
+
+Tercihler veritabanında kullanıcı bazında saklanır.
+
+Kapalı kategorilere ait manuel hatırlatıcı kayıtları
+silinmez. Kullanıcı mevcut kayıtlarını yönetmeye
+devam edebilir.
+
+Ortak üst menüdeki bildirim paneli gerçek hatırlatıcı,
+randevu ve aşı değerlendirmesi verileriyle çalışır.
+
+Bildirim tercihleri uygulama içi bildirimleri kapsar.
+E-posta, SMS veya push bildirim gönderimi yapılmaz.
+
+##### Hesap ve Güvenlik
+
+- Mevcut şifre doğrulamasıyla şifre değiştirme.
+- Mevcut şifre doğrulamasıyla e-posta değiştirme.
+- E-posta benzersizlik kontrolü.
+- CSRF token doğrulaması.
+- Şifre ve e-posta değişikliği sonrasında mevcut
+  oturumun sonlandırılması.
+- Hesap silme ve güvenli çıkış işlemleri.
+
+E-posta değişikliğinde yeni adresin sahipliğini
+doğrulayan bir e-posta gönderim mekanizması bulunmaz.
+
+##### Veritabanı Bağımlılığı
+
+Ayarlar modülünün kullanılabilmesi için
+`settings_schema.sql` dosyası çalıştırılmalıdır.
+
+Bu dosya `users` tablosuna aşağıdaki alanları ekler:
+
+- `phone`
+- `location`
+- `profile_photo_path`
+
+Bildirim tercihleri için `user_settings` tablosu
+oluşturulur.
+
+Varsayılan olarak tüm bildirim kategorileri açıktır.
+Kullanıcı hesabı silindiğinde ilişkili tercih kaydı
+ON DELETE CASCADE ile otomatik olarak silinir.
+
+##### Kullanıcı Arayüzü
+
+Başarı, hata ve uyarı mesajlarında mevcut ortak
+`toast.js` ve `toast.css` altyapısı kullanılır.
+
+Şifre ve e-posta değişikliği sonrasında başarı
+mesajı giriş sayfasında gösterilir.
 
 #### Türkçe Arama ve PostgreSQL Gereksinimi
 
@@ -307,8 +393,8 @@ Bağlantıyı **Ping** işlemiyle doğrulayın.
 
 ### Fotoğraf Yükleme Klasörünün Yapılandırılması
 
-Evcil hayvan fotoğrafları, uygulamanın dağıtım klasörü dışında
-saklanır. Fotoğrafların kaydedileceği dizin `PETCARE_UPLOAD_DIR`
+Evcil hayvan fotoğrafları ve kullanıcı profil fotoğrafları,
+uygulamanın dağıtım klasörü dışında saklanır. Fotoğrafların kaydedileceği dizin `PETCARE_UPLOAD_DIR`
 ortam değişkeni üzerinden belirlenir.
 
 Bu değişkenin tanımlanması zorunludur.
@@ -433,6 +519,26 @@ manuel olarak doğrulanmıştır:
 Mevcut randevu API'sinde tamamlama işlemi bulunmadığından
 tamamlanan otomatik randevu senaryosu henüz uçtan uca
 doğrulanmamıştır.
+
+### Ayarlar Modülü Testleri
+
+Ayarlar modülü için JUnit 5 ve Mockito kullanılarak
+birim testleri hazırlanmıştır.
+
+Testlerin kapsamı:
+
+- Profil bilgilerinin görüntülenmesi ve güncellenmesi.
+- Geçersiz profil bilgilerinin reddedilmesi.
+- Varsayılan bildirim tercihlerinin oluşturulması.
+- Bildirim tercihlerinin güncellenmesi.
+- Oturum ve CSRF token kontrolleri.
+- Mevcut şifre doğrulaması.
+- Şifre değiştirme işlemleri.
+- E-posta değiştirme ve benzersizlik kontrolleri.
+- Profil fotoğrafı yükleme, görüntüleme ve kaldırma.
+- Geçersiz fotoğraf yükleme isteklerinin reddedilmesi.
+- İşlem sonucuna bağlı fotoğraf dosyası temizliği.
+- Hesap silme sırasında profil fotoğrafının temizlenmesi.
 
 Testleri çalıştırmak için:
 

@@ -7,6 +7,7 @@
     <title>PetCare | Giriş Yap</title>
 
     <link rel="stylesheet" href="auth.css" />
+    <link rel="stylesheet" href="toast.css">
   </head>
   <body>
     <div class="auth-container">
@@ -98,5 +99,23 @@
     </div>
 
     <script src="auth.js"></script>
+    <script src="toast.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+
+        const message = sessionStorage.getItem(
+                'petcare-success-message'
+        );
+
+        if (message) {
+
+          sessionStorage.removeItem(
+                  'petcare-success-message'
+          );
+
+          showToast(message, 'success');
+        }
+      });
+    </script>
   </body>
 </html>

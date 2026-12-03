@@ -20,6 +20,13 @@ public class UserRepository {
         entityManager.flush();
     }
 
+    // Mevcut kullanıcının bilgilerini günceller.
+    public User update(User user) {
+        User updatedUser = entityManager.merge(user);
+        entityManager.flush();
+        return updatedUser;
+    }
+
     // E-posta adresine göre kullanıcı arar.
     public Optional<User> findByEmail(String email) {
 

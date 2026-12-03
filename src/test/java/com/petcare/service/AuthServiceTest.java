@@ -4,6 +4,16 @@ import com.petcare.entity.User;
 import com.petcare.repository.UserRepository;
 import com.petcare.repository.PetRepository;
 import com.petcare.storage.PetPhotoStorage;
+import com.petcare.entity.Pet;
+
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.TransactionSynchronizationRegistry;
+
+import org.mockito.ArgumentCaptor;
+
+import java.lang.reflect.Field;
+import java.util.List;
 import jakarta.security.enterprise.identitystore.Pbkdf2PasswordHash;
 import org.junit.jupiter.api.Test;
 
@@ -422,5 +432,144 @@ class AuthServiceTest {
                 any(char[].class),
                 eq("dummyTestHash")
         );
+    }
+
+    private static class DeleteAccountFixture {
+
+        final UserRepository userRepository =
+                mock(UserRepository.class);
+
+        final PetRepository petRepository =
+                mock(PetRepository.class);
+
+        final PetPhotoStorage photoStorage =
+                mock(PetPhotoStorage.class);
+
+        final TransactionSynchronizationRegistry registry =
+                mock(TransactionSynchronizationRegistry.class);
+
+        final User user = new User();
+
+        final AuthService authService = new AuthService(
+                userRepository,
+                mock(Pbkdf2PasswordHash.class),
+                petRepository,
+                photoStorage
+        );
+
+        DeleteAccountFixture() throws Exception {
+
+            Field field = AuthService.class
+                    .getDeclaredField("transactionRegistry");
+
+            field.setAccessible(true);
+            field.set(authService, registry);
+
+            when(userRepository.findById(1L))
+                    .thenReturn(Optional.of(user));
+
+            when(petRepository.findByUserId(1L))
+                    .thenReturn(List.of());
+        }
+
+        Synchronization getSynchronization() {
+
+            ArgumentCaptor<Synchronization> captor =
+                    ArgumentCaptor.forClass(Synchronization.class);
+
+            verify(registry)
+                    .registerInterposedSynchronization(captor.capture());
+
+            return captor.getValue();
+        }
+    }
+
+    @Test
+    void hesapSilininceProfilFotografiTemizlenmeli()
+            throws Exception {
+
+        var fixture = new DeleteAccountFixture();
+
+        fixture.user.setProfilePhotoPath("profile.png");
+
+        fixture.authService.deleteAccount(1L);
+
+        verify(fixture.userRepository)
+                .delete(fixture.user);
+
+        verifyNoInteractions(fixture.photoStorage);
+
+        fixture.getSynchronization()
+                .afterCompletion(Status.STATUS_COMMITTED);
+
+        verify(fixture.photoStorage)
+                .deletePhoto("profile.png");
+    }
+
+    @Test
+    void hesapSilininceTumFotograflarTemizlenmeli()
+            throws Exception {
+
+        var fixture = new DeleteAccountFixture();
+
+        fixture.user.setProfilePhotoPath("profile.png");
+
+        Pet pet = new Pet();
+        pet.setPhotoPath("pet.jpg");
+
+        when(fixture.petRepository.findByUserId(1L))
+                .thenReturn(List.of(pet));
+
+        fixture.authService.deleteAccount(1L);
+
+        fixture.getSynchronization()
+                .afterCompletion(Status.STATUS_COMMITTED);
+
+        verify(fixture.photoStorage)
+                .deletePhoto("profile.png");
+
+        verify(fixture.photoStorage)
+                .deletePhoto("pet.jpg");
+    }
+
+    @Test
+    void hesapSilmeBasarisizsaFotograflarKorunmali()
+            throws Exception {
+
+        var fixture = new DeleteAccountFixture();
+
+        fixture.user.setProfilePhotoPath("profile.png");
+
+        Pet pet = new Pet();
+        pet.setPhotoPath("pet.jpg");
+
+        when(fixture.petRepository.findByUserId(1L))
+                .thenReturn(List.of(pet));
+
+        fixture.authService.deleteAccount(1L);
+
+        fixture.getSynchronization()
+                .afterCompletion(Status.STATUS_ROLLEDBACK);
+
+        verifyNoInteractions(fixture.photoStorage);
+    }
+
+    @Test
+    void profilFotografiOlmadanHesapSilinebilmeli()
+            throws Exception {
+
+        var fixture = new DeleteAccountFixture();
+
+        fixture.user.setProfilePhotoPath(null);
+
+        fixture.authService.deleteAccount(1L);
+
+        fixture.getSynchronization()
+                .afterCompletion(Status.STATUS_COMMITTED);
+
+        verify(fixture.userRepository)
+                .delete(fixture.user);
+
+        verifyNoInteractions(fixture.photoStorage);
     }
 }

@@ -1074,3 +1074,31 @@
 .appointment-load-warning[hidden] {
     display: none;
 }
+
+/* Hatırlatıcı tercihleri bilgilendirme alanı */
+
+.reminder-preference-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    background: #f5f0ff;
+    border: 1px solid #e5d9fa;
+    border-radius: 12px;
+    color: #6b4c9a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.reminder-preference-notice a {
+    color: #7952b3;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.reminder-preference-notice a:hover {
+    text-decoration: underline;
+}
