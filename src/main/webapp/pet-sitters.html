@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetCare | Evcil Hayvan Bakıcısı</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="toast.css" />
+  <link rel="stylesheet" href="pet-sitters.css" />
+  <script src="sidebar.js" defer></script>
+  <script src="topbar.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="toast.js" defer></script>
+  <script src="pet-sitters.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar"></aside>
+  <main class="main-content sitter-page" id="main-content">
+    <header class="topbar"></header>
+    <section class="sitter-hero" aria-labelledby="sitter-title">
+      <div>
+        <span class="sitter-eyebrow">🐾 PETCARE / BAKIM HİZMETLERİ</span>
+        <h1 id="sitter-title">Pet Sitter</h1>
+        <p>Minik dostun için uygun bakıcıları keşfet. Bakım hizmeti sunmak istiyorsan kendi profilini oluştur.</p>
+        <button class="sitter-button" id="sitter-join" type="button" disabled>+ Bakıcı Ol</button>
+      </div>
+      <div class="welcome-illustration sitter-hero-art" aria-hidden="true">
+        <span class="welcome-decoration-circle"></span>
+        <span class="welcome-dog">🐶</span>
+        <span class="welcome-cat">🐱</span>
+        <span class="welcome-sparkle">✦</span>
+      </div>
+    </section>
+    <p id="sitter-global-status" class="sitter-notice" role="status">Oturum doğrulanıyor…</p>
+    <nav class="sitter-tabs" aria-label="Bakıcı bölümleri">
+      <button type="button" data-panel="browse" aria-pressed="true">Bakıcı Bul</button>
+      <button type="button" data-panel="profile" aria-pressed="false">Bakıcı Profilim</button>
+      <button type="button" data-panel="requests" aria-pressed="false">Bakım Taleplerim</button>
+    </nav>
+    <section id="sitter-browse">
+      <form id="sitter-filters" class="sitter-panel sitter-filters" aria-label="Bakıcı arama ve filtreleme">
+        <div class="sitter-filter-fields">
+          <label>Bakıcı adı<input name="name" type="search" maxlength="150" placeholder="İsim ara…" /></label>
+          <label>İl<input name="city" maxlength="100" placeholder="Örn. İstanbul" /></label>
+          <label>İlçe<input name="district" maxlength="100" placeholder="Örn. Kadıköy" /></label>
+          <label>Hayvan türü<select name="petType"><option value="">Tümü</option><option>Kedi</option><option>Köpek</option><option>Kuş</option><option>Diğer</option></select></label>
+        </div>
+        <div class="sitter-filter-footer">
+          <div class="sitter-chips" aria-label="Hizmet türü">
+            <button type="button" data-service="" aria-pressed="true">Tümü</button>
+            <button type="button" data-service="HOME" aria-pressed="false">Evde Bakım</button>
+            <button type="button" data-service="DAY" aria-pressed="false">Gündüz Bakımı</button>
+            <button type="button" data-service="OVERNIGHT" aria-pressed="false">Gece Konaklama</button>
+            <button type="button" data-service="WALK" aria-pressed="false">Yürüyüş</button>
+          </div>
+          <div class="sitter-actions"><button type="reset" class="sitter-button sitter-secondary">Temizle</button><button type="submit" class="sitter-button">Ara</button></div>
+        </div>
+      </form>
+      <div class="sitter-content-grid">
+        <section class="sitter-panel sitter-results" aria-labelledby="sitter-results-title">
+          <div class="sitter-section-head"><div><span class="sitter-eyebrow">KEŞFET</span><h2 id="sitter-results-title">Bakıcılar</h2></div><span id="sitter-count" class="sitter-tag">—</span></div>
+          <p id="sitter-list-status" class="sitter-notice" role="status">Bakıcılar yükleniyor…</p>
+          <div id="sitter-list" class="sitter-list"></div>
+          <button type="button" id="sitter-more" class="sitter-button sitter-secondary sitter-wide" hidden>Daha fazla göster ↓</button>
+        </section>
+        <aside class="sitter-side">
+          <section class="sitter-panel"><h2>Popüler Hizmetler</h2><div class="sitter-service-grid">
+            <button type="button" data-side-service="HOME"><span aria-hidden="true">⌂</span>Evde Bakım<small>Günlük</small></button>
+            <button type="button" data-side-service="DAY"><span aria-hidden="true">☀</span>Gündüz Bakımı<small>Günlük</small></button>
+            <button type="button" data-side-service="OVERNIGHT"><span aria-hidden="true">☾</span>Gece Konaklama<small>Gecelik</small></button>
+            <button type="button" data-side-service="WALK"><span aria-hidden="true">🐾</span>Yürüyüş<small>Seans başı</small></button>
+          </div></section>
+          <section class="sitter-panel sitter-how"><h2>Nasıl çalışır?</h2><p><b>1.</b> Bakıcı ve hizmet seç.</p><p><b>2.</b> Hayvanını, tarihleri ve mesajını ekle.</p><p><b>3.</b> Bakıcının yanıtını takip et.</p><hr /><small>Profiller kullanıcıların kendi beyanlarıdır. PetCare kimlik veya bakım kalitesi doğrulaması yapmaz. Ödeme alınmaz.</small></section>
+        </aside>
+      </div>
+    </section>
+    <section id="sitter-profile" class="sitter-panel" hidden>
+      <div class="sitter-section-head"><div><span class="sitter-eyebrow">HİZMET VER</span><h2>Bakıcı Profilim</h2></div><button id="sitter-profile-refresh" class="sitter-button sitter-secondary" type="button">Yenile</button></div>
+      <div id="sitter-own-content"></div>
+    </section>
+    <section id="sitter-requests" class="sitter-panel" hidden>
+      <div class="sitter-section-head"><div><span class="sitter-eyebrow">TALEP YÖNETİMİ</span><h2>Bakım Taleplerim</h2></div><button id="sitter-request-refresh" class="sitter-button sitter-secondary" type="button">Yenile</button></div>
+      <div class="sitter-chips" aria-label="Talep yönü"><button type="button" data-direction="all" aria-pressed="true">Tümü</button><button type="button" data-direction="incoming" aria-pressed="false">Gelen</button><button type="button" data-direction="outgoing" aria-pressed="false">Gönderilen</button></div>
+      <p id="sitter-request-status" class="sitter-notice" role="status">Talepler yükleniyor…</p>
+      <div id="sitter-request-list" class="sitter-list"></div>
+    </section>
+    <footer class="sitter-banner"><span aria-hidden="true">💜</span><div><strong>Minik dostların emin ellerde olsun.</strong><p>Bakıcıyla iletişime geç, ihtiyaçlarını paylaş ve bakım sürecini birlikte planla.</p></div></footer>
+  </main>
+</div>
+
+<dialog id="sitter-profile-dialog" class="sitter-dialog" aria-labelledby="sitter-profile-title">
+  <form id="sitter-profile-form">
+    <div class="sitter-section-head"><h2 id="sitter-profile-title">Bakıcı Profili Oluştur</h2><button type="button" class="sitter-close" data-close aria-label="Kapat">×</button></div>
+    <p class="sitter-muted">Ad ve soyad mevcut hesabından alınır. Ev adresi veya iletişim bilgisi paylaşmak zorunda değilsin.</p>
+    <div class="sitter-form-grid">
+      <label>İl<input name="city" maxlength="100" required placeholder="İstanbul" /></label>
+      <label>İlçe<input name="district" maxlength="100" required placeholder="Kadıköy" /></label>
+      <label>Bakım deneyimi (yıl)<input name="experienceYears" type="number" min="0" max="70" step="1" required value="0" /></label>
+    </div>
+    <label>Hakkımda<textarea name="bio" required maxlength="1000" rows="4" placeholder="Hayvan bakım deneyimini anlat…"></textarea></label>
+    <fieldset><legend>Bakabileceğin hayvanlar</legend><div class="sitter-checks"><label><input type="checkbox" name="petTypes" value="Kedi" /> Kedi</label><label><input type="checkbox" name="petTypes" value="Köpek" /> Köpek</label><label><input type="checkbox" name="petTypes" value="Kuş" /> Kuş</label><label><input type="checkbox" name="petTypes" value="Diğer" /> Diğer</label></div></fieldset>
+    <fieldset><legend>Hizmetler ve ücretler</legend><p class="sitter-muted">Sunmadığın hizmetin ücretini boş bırak. En az bir hizmet zorunludur.</p>
+      <div class="sitter-form-grid">
+        <label>Evde bakım (TL/gün)<input name="homePrice" type="number" min="0.01" max="999999.99" step="0.01" placeholder="Ücret" /></label>
+        <label>Gündüz bakım (TL/gün)<input name="dayPrice" type="number" min="0.01" max="999999.99" step="0.01" placeholder="Ücret" /></label>
+        <label>Gece konaklama (TL/gece)<input name="overnightPrice" type="number" min="0.01" max="999999.99" step="0.01" placeholder="Ücret" /></label>
+        <label>Yürüyüş (TL/seans)<input name="walkPrice" type="number" min="0.01" max="999999.99" step="0.01" placeholder="Ücret" /></label>
+      </div>
+    </fieldset>
+    <label class="sitter-check"><input name="active" type="checkbox" checked /> Profilim aktif ve listede görünsün</label>
+    <p class="sitter-form-error" role="alert" hidden></p>
+    <div class="sitter-actions"><button type="button" data-close class="sitter-button sitter-secondary">Vazgeç</button><button type="submit" class="sitter-button">Profili Kaydet</button></div>
+  </form>
+</dialog>
+<dialog id="sitter-detail-dialog" class="sitter-dialog" aria-labelledby="sitter-detail-title">
+  <div class="sitter-section-head"><h2 id="sitter-detail-title">Bakıcı Detayları</h2><button type="button" class="sitter-close" data-close aria-label="Kapat">×</button></div>
+  <div id="sitter-detail-content"></div>
+  <form id="sitter-care-form" hidden>
+    <h3>Bakım Talebi Gönder</h3>
+    <div class="sitter-form-grid"><label>Hayvanın<select name="petId" required></select></label><label>Hizmet<select name="serviceType" required></select></label><label>Başlangıç<input name="startDate" type="date" required /></label><label>Bitiş<input name="endDate" type="date" required /></label></div>
+    <p id="sitter-price-note" class="sitter-notice" role="status"></p>
+    <label>Mesajın<textarea name="message" rows="4" required maxlength="1000" placeholder="Bakım ihtiyaçlarını ve saatleri belirt…"></textarea></label>
+    <p class="sitter-form-error" role="alert" hidden></p>
+    <div class="sitter-actions"><button type="button" class="sitter-button sitter-secondary" data-close>Kapat</button><button type="submit" class="sitter-button">Talep Gönder</button></div>
+  </form>
+</dialog>
+<dialog id="sitter-decision-dialog" class="sitter-dialog" aria-labelledby="sitter-decision-title">
+  <form id="sitter-decision-form">
+    <div class="sitter-section-head"><h2 id="sitter-decision-title">Talebi Yanıtla</h2><button type="button" class="sitter-close" data-close aria-label="Kapat">×</button></div>
+    <p id="sitter-decision-info"></p>
+    <label id="sitter-reply-label">Yanıtın (isteğe bağlı)<textarea name="reply" rows="4" maxlength="1000" placeholder="Mesajını yaz…"></textarea></label>
+    <p class="sitter-form-error" role="alert" hidden></p>
+    <div class="sitter-actions"><button type="button" data-close class="sitter-button sitter-secondary">Vazgeç</button><button type="submit" id="sitter-decision-submit" class="sitter-button">Onayla</button></div>
+  </form>
+</dialog>
+</body>
+</html>

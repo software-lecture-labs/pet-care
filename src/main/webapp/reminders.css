@@ -1,0 +1,1104 @@
+/* ========================================
+   HATIRLATICILAR SAYFASI
+======================================== */
+
+.reminders-page {
+    --reminder-purple: #9270cc;
+    --reminder-dark: #62448c;
+    --reminder-text: #41384e;
+    --reminder-muted: #91869f;
+    --reminder-border: #eee8f5;
+    --reminder-shadow: 0 5px 20px rgba(103, 76, 145, 0.07);
+    color: var(--reminder-text);
+}
+
+.reminders-page *,
+.reminder-modal * {
+    box-sizing: border-box;
+}
+
+.reminders-page button,
+.reminder-modal button {
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* ========================================
+   KARŞILAMA BANNER'I
+======================================== */
+
+.reminders-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 190px;
+    padding: 30px 35px;
+    margin-bottom: 24px;
+    border: 1px solid #e9ddf8;
+    border-radius: 22px;
+    background: linear-gradient(
+            110deg,
+            #eee4fc,
+            #f7efff
+    );
+    overflow: hidden;
+}
+
+.reminders-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 70%;
+}
+
+.reminders-breadcrumb {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: #9275b8;
+}
+
+.reminders-hero h1 {
+    margin: 12px 0;
+    font-size: 32px;
+    color: #62448c;
+}
+
+.reminders-hero p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #806c9a;
+    max-width: 530px;
+}
+
+.reminders-hero-decoration {
+    font-size: 75px;
+    white-space: nowrap;
+    padding-right: 15px;
+    filter: drop-shadow(
+            0 8px 10px rgba(98, 68, 140, 0.12)
+    );
+}
+
+/* ========================================
+   ÖZET KARTLARI
+======================================== */
+
+.reminders-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.reminder-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 16px;
+    background: #ffffff;
+    border: 1px solid var(--reminder-border);
+    border-radius: 17px;
+    box-shadow: var(--reminder-shadow);
+    transition: transform 0.2s ease;
+}
+
+.reminder-summary-card:hover {
+    transform: translateY(-3px);
+}
+
+.reminder-summary-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    border-radius: 15px;
+    font-size: 23px;
+}
+
+.reminder-summary-card p {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #746782;
+}
+
+.reminder-summary-card strong {
+    display: block;
+    font-size: 28px;
+    line-height: 1.2;
+    color: #41384e;
+}
+
+.reminder-summary-card span {
+    display: block;
+    margin-top: 5px;
+    font-size: 10px;
+    color: #a095ad;
+}
+
+/* Kategori renkleri */
+
+.vaccination .reminder-summary-icon,
+.reminder-category-icon.vaccination {
+    background: #efe5ff;
+    color: #9870d4;
+}
+
+.care .reminder-summary-icon,
+.reminder-category-icon.care {
+    background: #e4f5eb;
+    color: #60a981;
+}
+
+.appointment .reminder-summary-icon,
+.reminder-category-icon.appointment {
+    background: #fff0df;
+    color: #dc9a4e;
+}
+
+.medication .reminder-summary-icon,
+.reminder-category-icon.medication {
+    background: #e5efff;
+    color: #7398dc;
+}
+
+/* ========================================
+   FİLTRELER VE EKLEME BUTONU
+======================================== */
+
+.reminders-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.reminder-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.reminder-filter {
+    padding: 10px 17px;
+    border: 1px solid #e9e2f1;
+    border-radius: 25px;
+    background: #ffffff;
+    color: #82748f;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reminder-filter:hover {
+    background: #f5effc;
+    color: #7955ae;
+}
+
+.reminder-filter.active {
+    background: #eaddfa;
+    border-color: #dfcef4;
+    color: #7955ae;
+}
+
+.reminder-add-button,
+.reminder-save-button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 12px;
+    background: #9875d2;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(152, 117, 210, 0.22);
+}
+
+.reminder-add-button:hover,
+.reminder-save-button:hover {
+    background: #835dbf;
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   ANA İÇERİK YERLEŞİMİ
+======================================== */
+
+.reminders-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    align-items: start;
+    gap: 22px;
+}
+
+.reminders-lists,
+.reminders-calendar-area {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+}
+
+.reminder-panel {
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid var(--reminder-border);
+    border-radius: 19px;
+    box-shadow: var(--reminder-shadow);
+}
+
+.reminder-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 17px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #f1edf6;
+}
+
+.reminder-panel h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #58456e;
+}
+
+.reminder-panel-header p {
+    margin: 7px 0 0;
+    font-size: 12px;
+    color: #9c90aa;
+}
+
+.reminder-count {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: #f0e8fb;
+    color: #8b65be;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ========================================
+   HATIRLATICI LİSTELERİ
+======================================== */
+
+.reminder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.reminder-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 10px;
+    border-bottom: 1px solid #f1edf6;
+}
+
+.reminder-item:last-child {
+    border-bottom: none;
+}
+
+.reminder-pet-photo {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f0e8fa;
+    flex-shrink: 0;
+}
+
+.reminder-pet-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #f0e8fa;
+    font-size: 23px;
+}
+
+.reminder-category-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.reminder-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.reminder-item-info h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #51435f;
+    overflow-wrap: anywhere;
+}
+
+.reminder-item-info p {
+    margin: 0;
+    font-size: 12px;
+    color: #9a8ca7;
+    overflow-wrap: anywhere;
+}
+
+.reminder-item-date {
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.reminder-item-date strong {
+    display: block;
+    font-size: 12px;
+    color: #746284;
+}
+
+.reminder-item-date span {
+    display: block;
+    margin-top: 6px;
+    font-size: 11px;
+}
+
+.reminder-days-left {
+    color: #9972cc;
+}
+
+.reminder-days-left.today {
+    color: #d18b36;
+}
+
+.reminder-days-left.overdue {
+    color: #d76c79;
+}
+
+.reminder-item.completed {
+    background: #fafcfb;
+    border-radius: 12px;
+}
+
+.reminder-completed-label {
+    color: #65a882;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Üç nokta menüsü */
+
+.reminder-menu-wrapper {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.reminder-menu-button {
+    width: 30px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #a18bb6;
+    font-size: 22px;
+}
+
+.reminder-menu-button:hover {
+    background: #f2eafa;
+}
+
+.reminder-dropdown {
+    position: absolute;
+    top: 35px;
+    right: 0;
+    z-index: 20;
+    min-width: 165px;
+    padding: 6px;
+    border: 1px solid #eee6f5;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 8px 25px rgba(80, 55, 110, 0.12);
+}
+
+.reminder-dropdown[hidden] {
+    display: none;
+}
+
+.reminder-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    text-align: left;
+    font-size: 12px;
+    color: #746284;
+}
+
+.reminder-dropdown button:hover {
+    background: #f4eefb;
+}
+
+.reminder-dropdown button.danger {
+    color: #d76c79;
+}
+
+/* Boş liste görünümü */
+
+.reminder-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 130px;
+    padding: 25px 15px;
+    text-align: center;
+}
+
+.reminder-empty > span {
+    margin-bottom: 12px;
+    font-size: 35px;
+}
+
+.reminder-empty h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #89759f;
+}
+
+.reminder-empty p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #a99db5;
+}
+
+/* ========================================
+   TAKVİM
+======================================== */
+
+.calendar-panel > h2 {
+    margin-bottom: 20px;
+}
+
+.calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.calendar-navigation h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #705a8b;
+    text-transform: capitalize;
+}
+
+.calendar-navigation button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #eee6f6;
+    border-radius: 9px;
+    background: #faf7fd;
+    color: #9475b9;
+}
+
+.calendar-navigation button:hover {
+    background: #ede2fa;
+}
+
+.calendar-weekdays,
+.calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.calendar-weekdays {
+    margin-bottom: 10px;
+}
+
+.calendar-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #a397af;
+}
+
+.calendar-day {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 39px;
+    padding: 5px 2px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    color: #71647f;
+    font-size: 12px;
+}
+
+.calendar-day:hover {
+    background: #f2eafb;
+}
+
+.calendar-day.today {
+    border-color: #b99add;
+    color: #9270cc;
+    font-weight: 700;
+}
+
+.calendar-day.selected {
+    background: #a080d3;
+    color: #ffffff;
+}
+
+.calendar-day.other-month {
+    color: #c8bfce;
+}
+
+.calendar-day-dots {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    margin-top: 4px;
+}
+
+.calendar-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.calendar-dot.vaccination {
+    background: #b18cde;
+}
+
+.calendar-dot.care {
+    background: #80c6a0;
+}
+
+.calendar-dot.appointment {
+    background: #e9b46f;
+}
+
+.calendar-dot.medication {
+    background: #86a9e8;
+}
+
+.calendar-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 17px;
+    margin-top: 15px;
+    border-top: 1px solid #f0ebf5;
+}
+
+.calendar-legend span {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    color: #9688a5;
+}
+
+/* Seçilen gün */
+
+.selected-day-panel h3 {
+    margin: 0 0 15px;
+    font-size: 15px;
+    color: #705a8b;
+}
+
+#selectedDayReminders > p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #a397af;
+}
+
+.selected-day-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1edf6;
+}
+
+.selected-day-item:last-child {
+    border-bottom: none;
+}
+
+.selected-day-item strong {
+    display: block;
+    font-size: 12px;
+    color: #705a8b;
+}
+
+.selected-day-item p {
+    margin: 5px 0 0;
+    font-size: 11px;
+    color: #a397af;
+}
+
+/* ========================================
+   ALT BİLGİ BANNER'I
+======================================== */
+
+.reminders-tip {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 25px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #eadff6;
+    border-radius: 17px;
+    background: linear-gradient(
+            110deg,
+            #f0e6fc,
+            #f8f3fe
+    );
+}
+
+.reminders-tip-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 47px;
+    height: 47px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #ffffff;
+    font-size: 23px;
+}
+
+.reminders-tip h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: #7955aa;
+}
+
+.reminders-tip p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #927da9;
+}
+
+.reminders-tip-paw {
+    margin-left: auto;
+    font-size: 36px;
+    opacity: 0.6;
+}
+
+/* ========================================
+   EKLEME / DÜZENLEME MODALI
+======================================== */
+
+.reminder-modal {
+    position: fixed;
+    inset: 0;
+    width: min(520px, calc(100% - 30px));
+    max-height: 90vh;
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    border: none;
+    border-radius: 22px;
+    background: #ffffff;
+    color: #51435f;
+    box-shadow: 0 20px 70px rgba(65, 40, 90, 0.22);
+}
+
+.reminder-modal::backdrop {
+    background: rgba(52, 37, 70, 0.35);
+    backdrop-filter: blur(3px);
+}
+
+.reminder-modal-content {
+    padding: 27px;
+}
+
+.reminder-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.reminder-modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+    color: #70528f;
+}
+
+.reminder-modal-close {
+    width: 33px;
+    height: 33px;
+    border: none;
+    border-radius: 9px;
+    background: #f3edf9;
+    color: #967ab2;
+    font-size: 24px;
+}
+
+.reminder-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+    min-width: 0;
+}
+
+.reminder-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #756186;
+}
+
+.reminder-form-group input,
+.reminder-form-group select,
+.reminder-form-group textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #e7dff0;
+    border-radius: 10px;
+    background: #fcfaff;
+    color: #51435f;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.reminder-form-group input:focus,
+.reminder-form-group select:focus,
+.reminder-form-group textarea:focus {
+    border-color: #b092d9;
+    box-shadow: 0 0 0 3px #f0e7fc;
+}
+
+.reminder-form-group textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.reminder-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.reminder-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.reminder-cancel-button {
+    padding: 12px 20px;
+    border: 1px solid #e7dff0;
+    border-radius: 12px;
+    background: #f8f4fc;
+    color: #8a75a0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.reminder-cancel-button:hover {
+    background: #eee5f8;
+}
+
+.reminder-form-error {
+    padding: 12px;
+    border-radius: 9px;
+    background: #fff0f1;
+    color: #c65b6c;
+    font-size: 12px;
+}
+
+.reminder-form-error[hidden] {
+    display: none;
+}
+
+.reminder-save-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.reminders-page button:focus-visible,
+.reminder-modal button:focus-visible {
+    outline: 2px solid #9875d2;
+    outline-offset: 3px;
+}
+
+/* ========================================
+   RESPONSIVE TASARIM
+======================================== */
+
+@media (max-width: 1200px) {
+
+    .reminders-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .reminders-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reminders-calendar-area {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .reminders-hero {
+        min-height: 170px;
+        padding: 23px;
+    }
+
+    .reminders-hero h1 {
+        font-size: 25px;
+    }
+
+    .reminders-hero-content {
+        max-width: 100%;
+    }
+
+    .reminders-hero-decoration {
+        display: none;
+    }
+
+    .reminders-summary {
+        gap: 10px;
+    }
+
+    .reminder-summary-card {
+        padding: 14px 10px;
+        gap: 10px;
+    }
+
+    .reminder-summary-icon {
+        width: 37px;
+        height: 37px;
+        font-size: 18px;
+    }
+
+    .reminder-summary-card strong {
+        font-size: 23px;
+    }
+
+    .reminders-calendar-area {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reminder-panel {
+        padding: 17px;
+    }
+
+    .reminder-add-button {
+        width: 100%;
+    }
+
+    .reminder-item {
+        flex-wrap: wrap;
+    }
+
+    .reminder-tip-paw {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .reminders-summary {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reminder-form-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .reminder-modal-content {
+        padding: 20px;
+    }
+
+    .reminder-modal-actions {
+        flex-wrap: wrap;
+    }
+
+    .reminder-modal-actions button {
+        flex: 1;
+    }
+}
+
+/* ========================================
+   OTOMATİK AŞI DEĞERLENDİRMELERİ
+======================================== */
+
+#vaccinationReviewPanel[hidden] {
+    display: none;
+}
+
+.vaccination-review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.vaccination-review-item {
+    padding: 16px;
+    border: 1px solid #eee5f6;
+    border-radius: 14px;
+    background: #faf7fd;
+}
+
+.vaccination-review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vaccination-review-header h3 {
+    margin: 0 0 5px;
+    font-size: 14px;
+    color: #51435f;
+}
+
+.vaccination-review-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #91869f;
+}
+
+.vaccination-review-warning {
+    margin: 14px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b48645;
+}
+
+.vaccination-review-description {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #91869f;
+    overflow-wrap: anywhere;
+}
+
+.vaccination-review-link {
+    display: inline-block;
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9270cc;
+    text-decoration: none;
+}
+
+.vaccination-review-link:hover {
+    text-decoration: underline;
+}
+/* ========================================
+   OTOMATİK RANDEVU HATIRLATICILARI
+======================================== */
+
+.automatic-reminder-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.automatic-reminder-label {
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #f0e6fc;
+    color: #7955ae;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.automatic-reminder-link {
+    color: #9270cc;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.automatic-reminder-link:hover {
+    text-decoration: underline;
+}
+.appointment-load-warning {
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: #fff8ed;
+    border: 1px solid #f2dfbd;
+    border-radius: 10px;
+    color: #a5793c;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.appointment-load-warning[hidden] {
+    display: none;
+}
+
+/* Hatırlatıcı tercihleri bilgilendirme alanı */
+
+.reminder-preference-notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    background: #f5f0ff;
+    border: 1px solid #e5d9fa;
+    border-radius: 12px;
+    color: #6b4c9a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.reminder-preference-notice a {
+    color: #7952b3;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.reminder-preference-notice a:hover {
+    text-decoration: underline;
+}

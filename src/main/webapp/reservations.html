@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f8f7fc">
+  <title>PetCare | Rezervasyonlarım</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="toast.css">
+  <link rel="stylesheet" href="reservations.css">
+  <script src="sidebar.js" defer></script>
+  <script src="topbar.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="toast.js" defer></script>
+  <script src="reservations.js" defer></script>
+</head>
+<body>
+<div class="app-container">
+  <aside class="sidebar"></aside>
+  <main class="main-content res-page" id="main-content">
+    <header class="topbar"></header>
+    <section class="res-hero" aria-labelledby="res-title">
+      <div class="res-hero-copy">
+        <span class="res-eyebrow"><span class="res-dot"></span> PETCARE / REZERVASYON YÖNETİMİ</span>
+        <h1 id="res-title">Rezervasyonlarım</h1>
+        <p>Veteriner randevularını ve bakım taleplerini tek yerden takip et. Minik dostlarının tüm planları bir arada.</p>
+        <div class="res-actions">
+          <a class="res-button res-primary" href="appointments.html">＋ Veteriner randevusu</a>
+          <a class="res-button res-secondary" href="pet-sitters.html">＋ Bakım talebi</a>
+        </div>
+      </div>
+      <div class="welcome-illustration res-hero-art" aria-hidden="true">
+        <span class="welcome-decoration-circle"></span>
+        <span class="welcome-dog">🐶</span>
+        <span class="welcome-cat">🐱</span>
+        <span class="welcome-sparkle">💜</span>
+      </div>
+    </section>
+    <section class="res-stats" aria-label="Rezervasyon özeti">
+      <article class="res-stat"><span class="res-stat-icon" aria-hidden="true">▤</span><div><span>Toplam kayıt</span><strong id="res-total">—</strong></div></article>
+      <article class="res-stat"><span class="res-stat-icon res-lilac" aria-hidden="true">◷</span><div><span>Yaklaşan</span><strong id="res-upcoming">—</strong></div></article>
+      <article class="res-stat"><span class="res-stat-icon res-amber" aria-hidden="true">⌛</span><div><span>Yanıt bekleyen</span><strong id="res-pending">—</strong></div></article>
+      <article class="res-stat"><span class="res-stat-icon res-green" aria-hidden="true">✓</span><div><span>Devam eden bakım</span><strong id="res-active">—</strong></div></article>
+    </section>
+    <section class="res-panel" aria-labelledby="res-list-title">
+      <div class="res-panel-head"><div><span class="res-eyebrow">TÜM PLANLARIN</span><h2 id="res-list-title">Rezervasyon listem</h2></div><button class="res-button res-secondary" type="button" id="res-refresh" disabled>↻ Yenile</button></div>
+      <div class="res-filter-top">
+        <div class="res-types" role="group" aria-label="Rezervasyon türü">
+          <button type="button" data-res-kind="all" aria-pressed="true">Tümü</button>
+          <button type="button" data-res-kind="vet" aria-pressed="false">🩺 Veteriner</button>
+          <button type="button" data-res-kind="sitter" aria-pressed="false">🐾 Pet Sitter</button>
+        </div>
+        <label class="res-search"><span aria-hidden="true">⌕</span><input id="res-search" type="search" placeholder="Hayvan, klinik, bakıcı ara…" aria-label="Rezervasyonlarda ara" maxlength="150"></label>
+      </div>
+      <div class="res-chips" role="group" aria-label="Rezervasyon durumu">
+        <button type="button" data-res-status="all" aria-pressed="true">Tümü</button>
+        <button type="button" data-res-status="upcoming" aria-pressed="false">Yaklaşan</button>
+        <button type="button" data-res-status="pending" aria-pressed="false">Yanıt bekleyen</button>
+        <button type="button" data-res-status="active" aria-pressed="false">Devam eden</button>
+        <button type="button" data-res-status="past" aria-pressed="false">Geçmiş / tamamlanan</button>
+        <button type="button" data-res-status="cancelled" aria-pressed="false">İptal edilen</button>
+        <button type="button" data-res-status="rejected" aria-pressed="false">Reddedilen</button>
+      </div>
+      <p class="res-notice" id="res-load-status" role="status">Oturum doğrulanıyor…</p>
+      <p class="res-result-count" id="res-count" aria-live="polite"></p>
+      <div id="res-list" class="res-list" aria-busy="true"></div>
+    </section>
+    <section class="res-footer"><span aria-hidden="true" class="res-footer-icon">♡</span><div><h2>Her plan, onlar için.</h2><p>Veteriner kayıtları PetCare içindeki ziyaret planlarıdır; klinik onayı anlamına gelmez. Bakım taleplerinin yanıtlarını burada takip edebilirsin.</p></div></section>
+  </main>
+</div>
+<dialog class="res-dialog" id="res-dialog" aria-labelledby="res-dialog-title">
+  <div class="res-dialog-head"><div><span class="res-eyebrow">REZERVASYON BİLGİLERİ</span><h2 id="res-dialog-title">Rezervasyon detayı</h2></div><button class="res-close" type="button" data-res-close aria-label="Detayı kapat">×</button></div>
+  <div id="res-dialog-body"></div>
+  <div id="res-dialog-actions" class="res-actions"></div>
+  <form id="res-decision-form" class="res-confirm" hidden>
+    <h3 id="res-decision-title"></h3><p id="res-decision-text"></p>
+    <label id="res-reply-label" hidden>Yanıt (isteğe bağlı)<textarea id="res-reply" rows="3" maxlength="1000" placeholder="Bakım talebine yanıt yaz…"></textarea></label>
+    <p id="res-error" class="res-error" role="alert" hidden></p>
+    <div class="res-actions"><button type="button" id="res-back" class="res-button res-secondary">Vazgeç</button><button type="submit" id="res-submit" class="res-button res-primary">Onayla</button></div>
+  </form>
+</dialog>
+</body>
+</html>

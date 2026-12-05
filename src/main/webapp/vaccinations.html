@@ -1,0 +1,314 @@
+
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PetCare | Aşı Takibi</title>
+
+  <!-- Ortak stiller -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="toast.css" />
+
+  <!-- Aşı Takibi sayfasına özel stiller -->
+  <link rel="stylesheet" href="vaccinations.css" />
+</head>
+
+<body>
+<div class="app-container">
+
+  <!-- Ortak sol menü -->
+  <aside class="sidebar"></aside>
+
+  <main class="main-content vaccination-page">
+
+    <!-- Ortak üst bar -->
+    <header class="topbar"></header>
+
+    <!-- SAYFA BANNER -->
+    <section class="vaccination-hero">
+      <div class="vaccination-hero-content">
+        <div class="vaccination-hero-heading">
+                    <span class="vaccination-hero-icon"
+                          aria-hidden="true">💉</span>
+          <h1>Aşı Takibi</h1>
+        </div>
+
+        <p>
+          Minik dostlarının aşı takvimini takip et,
+          yaklaşan aşıları kaçırma.
+        </p>
+      </div>
+
+      <div class="vaccination-hero-art"
+           aria-hidden="true">
+        🐱 🐶
+      </div>
+    </section>
+
+    <!-- HAYVAN SEÇİMİ -->
+    <section class="vaccination-pets-section"
+             aria-label="Hayvan seçimi">
+
+      <div id="vaccination-pets-grid"
+           class="vaccination-pets-grid">
+
+        <p class="vaccination-empty-message">
+          Hayvanların yükleniyor...
+        </p>
+
+      </div>
+    </section>
+
+    <!-- FİLTRELER VE AŞI EKLEME -->
+    <section class="vaccination-toolbar"
+             aria-label="Aşı listesi araçları">
+
+      <div class="vaccination-filters"
+           role="group"
+           aria-label="Aşı durumuna göre filtrele">
+
+        <button type="button"
+                class="vaccination-filter active"
+                data-filter="all"
+                aria-pressed="true">
+          Tüm Aşılar
+        </button>
+
+        <button type="button"
+                class="vaccination-filter"
+                data-filter="upcoming"
+                aria-pressed="false">
+          Yaklaşan Aşılar
+        </button>
+
+        <button type="button"
+                class="vaccination-filter"
+                data-filter="completed"
+                aria-pressed="false">
+          Tamamlananlar
+        </button>
+
+        <button type="button"
+                class="vaccination-filter"
+                data-filter="overdue"
+                aria-pressed="false">
+          Gecikenler
+        </button>
+      </div>
+    </section>
+
+    <!-- AŞI TAKVİMİ -->
+    <section class="vaccination-calendar-section"
+             aria-labelledby="vaccination-calendar-title">
+
+      <div class="vaccination-section-header">
+
+        <div class="vaccination-section-title">
+          <span aria-hidden="true">🐾</span>
+
+          <h2 id="vaccination-calendar-title">
+            Aşı Takvimi
+          </h2>
+        </div>
+
+        <button type="button"
+                id="vaccination-template-btn"
+                class="vaccination-template-btn">
+          <span aria-hidden="true">🗓️</span>
+          Aşı Takvimini Görüntüle
+        </button>
+      </div>
+
+      <div class="vaccination-table-wrapper">
+
+        <table class="vaccination-table">
+          <thead>
+          <tr>
+            <th scope="col">Aşı Adı</th>
+            <th scope="col">Son Tarih</th>
+            <th scope="col">Sonraki Tarih</th>
+            <th scope="col">Durum</th>
+            <th scope="col">Açıklama</th>
+          </tr>
+          </thead>
+
+          <tbody id="vaccination-table-body">
+          <tr>
+            <td colspan="5"
+                class="vaccination-table-empty">
+              Aşı kayıtlarını görmek için
+              bir hayvan seç.
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ALT ÖZET KARTLARI -->
+    <section class="vaccination-summary-grid"
+             aria-label="Aşı takibi özeti">
+
+      <!-- AŞI DURUM ÖZETİ -->
+      <article class="vaccination-summary-card">
+
+        <div class="vaccination-card-heading">
+          <span aria-hidden="true">📊</span>
+          <h2>Aşı Durumu Özeti</h2>
+        </div>
+
+        <div class="vaccination-chart-layout">
+
+          <div id="vaccination-chart"
+               class="vaccination-donut-chart"
+               role="img"
+               aria-label="Aşı durumlarının dağılımı">
+
+            <div class="vaccination-donut-center">
+              <strong id="vaccination-total">
+                0
+              </strong>
+              <span>Toplam Aşı</span>
+            </div>
+          </div>
+
+          <div class="vaccination-chart-legend">
+
+            <div class="vaccination-legend-item">
+              <span class="vaccination-legend-dot completed"></span>
+              <span>
+                                <strong id="vaccination-completed-count">0</strong>
+                                Tamamlandı
+                            </span>
+            </div>
+
+            <div class="vaccination-legend-item">
+              <span class="vaccination-legend-dot upcoming"></span>
+              <span>
+                                <strong id="vaccination-upcoming-count">0</strong>
+                                Yaklaşıyor
+                            </span>
+            </div>
+
+            <div class="vaccination-legend-item">
+              <span class="vaccination-legend-dot overdue"></span>
+              <span>
+                                <strong id="vaccination-overdue-count">0</strong>
+                                Gecikti
+                            </span>
+            </div>
+
+            <div class="vaccination-legend-item">
+              <span class="vaccination-legend-dot planned"></span>
+              <span>
+                                <strong id="vaccination-planned-count">0</strong>
+                                Planlanmadı
+                            </span>
+            </div>
+
+          </div>
+        </div>
+      </article>
+
+      <!-- BİR SONRAKİ AŞI -->
+      <article class="vaccination-summary-card">
+
+        <div class="vaccination-card-heading">
+          <span aria-hidden="true">📅</span>
+          <h2>Bir Sonraki Aşı</h2>
+        </div>
+
+        <div id="vaccination-next-card"
+             class="vaccination-next-card">
+
+          <p class="vaccination-empty-message">
+            Yaklaşan aşı bilgisi bulunmuyor.
+          </p>
+
+        </div>
+
+        <div class="vaccination-info-note">
+          <span aria-hidden="true">ℹ️</span>
+          <p>
+            Aşı tarihlerini düzenli takip et.
+            Uygulama zamanı ve tekrar sıklığı
+            için veterinerine danış.
+          </p>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ALT BİLGİ BANNER -->
+    <section class="vaccination-bottom-banner">
+
+      <div class="vaccination-bottom-icon"
+           aria-hidden="true">
+        💜🐾
+      </div>
+
+      <div class="vaccination-bottom-content">
+        <h2>
+          Düzenli aşılar, daha sağlıklı
+          ve uzun bir yaşam demektir!
+        </h2>
+
+        <p>
+          Aşı takvimini düzenli takip ederek
+          minik dostlarının sağlığını koruyabilirsin.
+        </p>
+      </div>
+
+      <div class="vaccination-bottom-art"
+           aria-hidden="true">
+        🐱 🐶
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- KİŞİSEL AŞI TAKVİMİ PANELİ -->
+<dialog id="vaccination-schedule-dialog"
+        class="vaccination-schedule-dialog"
+        aria-labelledby="vaccination-schedule-dialog-title">
+
+  <div class="vaccination-schedule-dialog-header">
+    <div>
+      <h2 id="vaccination-schedule-dialog-title">
+        💉 Aşı Takvimim
+      </h2>
+      <p>Evcil hayvanının aşı değerlendirmeleri</p>
+    </div>
+
+    <button type="button"
+            id="vaccination-schedule-dialog-close"
+            class="vaccination-schedule-dialog-close"
+            aria-label="Paneli kapat">
+      ×
+    </button>
+  </div>
+
+  <div id="vaccination-schedule-dialog-content"
+       class="vaccination-schedule-dialog-content">
+    <p>Aşı takvimi yükleniyor...</p>
+  </div>
+
+  <p class="vaccination-schedule-disclaimer">
+    Aşı takvimi bilgilendirme amaçlıdır.
+    Kesin uygulama tarihleri veteriner tarafından belirlenmelidir.
+  </p>
+</dialog>
+
+<!-- Ortak bileşenler ve oturum yönetimi -->
+<script src="sidebar.js"></script>
+<script src="topbar.js"></script>
+<script src="script.js"></script>
+<script src="toast.js"></script>
+
+<!-- Sayfaya özel JavaScript -->
+<script src="vaccinations.js"></script>
+
+</body>
+</html>
